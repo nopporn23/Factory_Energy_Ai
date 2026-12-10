@@ -11,7 +11,8 @@ const st: MockState = (g.__mock ??= {
   last: Date.now(),
   // ค่าสะสมเริ่มต้น (สมมติ)
   tot: {
-    'EM-01.kwh': 1_284_500, 'EM-02.kwh': 2_104_300, 'EM-03.kwh': 612_800, 'EM-04.kwh': 298_400,
+    'EM-01.kwh': 1_284_500, 'EM-02.kwh': 2_104_300, 'EM-03.kwh': 412_800, 'EM-04.kwh': 298_400,
+    'EM-05.kwh': 735_200, 'EM-06.kwh': 388_900, 'EM-07.kwh': 842_600, 'EM-08.kwh': 156_300,
     'PV-01.kwh': 184_200, 'PV-02.kwh': 96_700,
     'WM-01.total': 48_210, 'WM-02.total': 27_950, 'WM-03.total': 8_430,
     'SM-01.total': 15_320, 'BW-01.total': 16_040, 'FO-01.total': 1_152_000,
@@ -47,10 +48,10 @@ export function mockReadings(): MeterReading[] {
   // ---------- ไฟฟ้า ----------
   const dayBump = hour > 8 && hour < 17 ? 1 : 0;
   const furnace = 430 + 45 * Math.sin(t / 620) + noise(6);
-  const utility = 150 + 18 * Math.sin(t / 310 + 1) + noise(3);
-  const packing = 70 + 55 * dayBump + 10 * Math.sin(t / 200) + noise(3);
-  const loadKw = (furnace + utility + packing) * 1.03;
-  const grid = Math.max(0, loadKw - pv1 - pv2);
+  const packing = 60 + 35 * dayBump + 8 * Math.sin(t / 200) + noise(3);
+  const dissolver = 120 + 15 * Math.sin(t / 410 + 2) + noise(3);
+  const office = 22 + 22 * dayBump + noise(1.5);
+  // ค่าที่ขึ้นกับระบบอื่น คำนวณเมื่อรู้ steam/น้ำ/ลมแล้ว (ด้านล่าง)
 
   const elec = (id: string, kw: number, pf: number): MeterReading => {
     const v = 400 + noise(2.5);
@@ -88,11 +89,21 @@ export function mockReadings(): MeterReading[] {
   const airP = 7.0 + 0.25 * Math.sin(t / 95) + noise(0.03);
   const compKw = airFlow * 6.6 + noise(1.5);
 
+  const boilerHouse = 55 + steam * 6 + noise(2); // พัดลมอากาศเผาไหม้/ปั๊มน้ำป้อน
+  const pumps = 38 + wIn * 0.8 + noise(2);
+  const feeders = furnace + boilerHouse + packing + compKw + pumps + dissolver + office;
+  const loadKw = feeders * 1.03; // 3% = โหลดอื่นที่ไม่มีมิเตอร์/สูญเสียในสาย
+  const grid = Math.max(0, loadKw - pv1 - pv2);
+
   const out: MeterReading[] = [
     { ...elec('EM-01', grid, 0.93 + noise(0.01)) },
     elec('EM-02', furnace, 0.9 + noise(0.01)),
-    elec('EM-03', utility, 0.88 + noise(0.01)),
+    elec('EM-03', boilerHouse, 0.86 + noise(0.01)),
     elec('EM-04', packing, 0.95 + noise(0.01)),
+    elec('EM-05', compKw, 0.89 + noise(0.01)),
+    elec('EM-06', pumps, 0.85 + noise(0.01)),
+    elec('EM-07', dissolver, 0.91 + noise(0.01)),
+    elec('EM-08', office, 0.96 + noise(0.01)),
     ...([['PV-01', pv1], ['PV-02', pv2]] as const).map(([id, kw]): MeterReading => ({
       id, utility: 'solar', name: DEVICES.find((x) => x.id === id)!.name, online: true,
       v: { kw, kwhToday: integ(id, 'today', kw, dt), kwh: integ(id, 'kwh', kw, dt), v: kw > 1 ? 620 + noise(8) : 0, a: kw > 1 ? (kw * 1000) / 620 : 0 },

@@ -97,3 +97,31 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .tag .rows b{font-size:13px;color:var(--c)}
 .tag .rows i.near b{color:var(--warn)}
 .tag .rows i.over b{color:var(--crit)}
+
+/* ---- MDB / เลขมิเตอร์ ---- */
+.mdb-wrap{position:relative;height:460px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#050913}
+.mdb-wrap.loading{display:grid;place-items:center;color:var(--mut)}
+.mdb-hint{position:absolute;left:12px;bottom:8px;font-size:11px;color:var(--mut);pointer-events:none}
+.recon{margin-top:12px}
+.grid.meters.elec{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.mcard{cursor:pointer;transition:border-color .2s}
+.mcard.main{border-color:rgba(251,191,36,.45)}
+.mcard.sel-card{border-color:#4ade80;box-shadow:0 0 0 1px #4ade80}
+.mrow{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);margin:10px 0 8px;font-variant-numeric:tabular-nums}
+.odo{display:flex;align-items:flex-end;gap:3px}
+.odo span{background:#0b0f17;color:#f1f5f9;font:600 22px/1 ui-monospace,Menlo,Consolas,monospace;padding:6px 6px;border-radius:4px;border:1px solid #243049;min-width:22px;text-align:center}
+.odo span.dec{background:#b91c1c;border-color:#7f1d1d}
+.odo small{margin-left:6px;align-self:center}
+@media (max-width:900px){.mdb-wrap{height:520px}}
+@media (max-width:420px){.odo span{font-size:18px;min-width:18px;padding:5px 4px}}
+
+/* ---- เมนูบนมือถือ ---- */
+@media (max-width:900px){
+  .nav{gap:8px 12px;padding:8px 12px}
+  .brand small{display:none}
+  .nav .pill{order:2;margin-left:auto;font-size:11px;padding:5px 10px}
+  .nav nav{order:3;flex:none;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px;padding-bottom:2px}
+  .nav nav::-webkit-scrollbar{display:none}
+  .nav nav a{white-space:nowrap;flex:none;padding:7px 11px}
+  .page{padding:14px}
+}

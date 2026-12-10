@@ -5,6 +5,7 @@ import { fmt } from '@/lib/format';
 import { useData } from './DataProvider';
 import Sparkline from './Sparkline';
 import KpiStrip from './KpiStrip';
+import ElectricMdb from './ElectricMdb';
 
 export default function UtilityDetail({ id }: { id: string }) {
   const { snap, hist } = useData();
@@ -16,6 +17,8 @@ export default function UtilityDetail({ id }: { id: string }) {
       <h1><i style={{ background: u.color }} />{u.name}</h1>
       <KpiStrip utility={u.id} />
       {alerts.map((a) => <div key={a.id} className={`alert ${a.level}`}>{a.text}</div>)}
+
+      {id === 'electric' && <ElectricMdb />}
 
       <h2>แนวโน้ม Real-time (ย้อนหลัง ~3 นาที)</h2>
       <div className="grid trends">
@@ -34,9 +37,9 @@ export default function UtilityDetail({ id }: { id: string }) {
         })}
       </div>
 
-      <h2>มิเตอร์ทั้งหมด</h2>
+      {id !== 'electric' && <h2>มิเตอร์ทั้งหมด</h2>}
       <div className="grid meters">
-        {devs.map((d) => {
+        {(id === 'electric' ? [] : devs).map((d) => {
           const m = snap?.meters.find((x) => x.id === d.id);
           return (
             <div key={d.id} className="card">
