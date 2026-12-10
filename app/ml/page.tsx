@@ -7,7 +7,7 @@ const f = (v: number, d = 0) => v.toLocaleString('th-TH', { minimumFractionDigit
 const dm = (d: string) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
 
 function Chart({ s }: { s: MlSeries }) {
-  const W = 640, H = 200, P = 28; const pts = [...s.history.map((h) => h.v), ...s.forecast.flatMap((x) => [x.lo, x.hi, x.v])];
+  const W = 900, H = 260, P = 36; const pts = [...s.history.map((h) => h.v), ...s.forecast.flatMap((x) => [x.lo, x.hi, x.v])];
   const lo = Math.min(...pts) * 0.97, hi = Math.max(...pts) * 1.03; const n = s.history.length + s.forecast.length;
   const X = (i: number) => P + (i / (n - 1)) * (W - P * 2), Y = (v: number) => H - P - ((v - lo) / (hi - lo)) * (H - P * 2);
   const hist = s.history.map((h, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(h.v).toFixed(1)}`).join(' ');
@@ -23,9 +23,9 @@ function Chart({ s }: { s: MlSeries }) {
       <path d={hist} fill="none" stroke={s.color} strokeWidth="2" />
       <path d={fline} fill="none" stroke={s.color} strokeWidth="2.5" strokeDasharray="6 4" />
       {s.history.map((h, i) => an.has(h.date) && <circle key={h.date} cx={X(i)} cy={Y(h.v)} r="5" fill="none" stroke="var(--crit)" strokeWidth="2" />)}
-      {[0, 7, 14, 21, 27].map((i) => <text key={i} x={X(i)} y={H - 8} fontSize="10" fill="var(--mut)" textAnchor="middle">{dm(s.history[i].date)}</text>)}
-      {s.forecast.filter((_, i) => i % 2 === 0).map((x, i) => <text key={x.date} x={X(off + i * 2)} y={H - 8} fontSize="10" fill="var(--mut)" textAnchor="middle">{dm(x.date)}</text>)}
-      <text x={P} y="12" fontSize="10" fill="var(--mut)">{f(hi, s.dec)}</text><text x={P} y={H - P + 12} fontSize="10" fill="var(--mut)">{f(lo, s.dec)}</text>
+      {[0, 7, 14, 21].map((i) => <text key={i} x={X(i)} y={H - 8} fontSize="11" fill="var(--mut)" textAnchor="middle">{dm(s.history[i].date)}</text>)}
+      {s.forecast.map((x, i) => i % 2 === 1 && <text key={x.date} x={X(off + i)} y={H - 8} fontSize="11" fill="var(--mut)" textAnchor="middle">{dm(x.date)}</text>)}
+      <text x={P} y="12" fontSize="11" fill="var(--mut)">{f(hi, s.dec)}</text><text x={P} y={H - P + 12} fontSize="11" fill="var(--mut)">{f(lo, s.dec)}</text>
     </svg>
   );
 }

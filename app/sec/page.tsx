@@ -6,7 +6,7 @@ import type { SecReport } from '@/lib/sec';
 const f = (v: number, d = 0) => v.toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
 const CARDS: Record<string, { name: string; unit: string; d: number; color: string }> = {
   kwhPerTon: { name: 'ไฟฟ้า', unit: 'kWh/ตัน', d: 1, color: '#fbbf24' }, fuelLPerTon: { name: 'น้ำมันเตา', unit: 'L/ตัน', d: 2, color: '#fb923c' },
-  steamPerTon: { name: 'ไอน้ำ', unit: 'ตัน/ตัน', d: 3, color: '#e2e8f0' }, waterPerTon: { name: 'น้ำ', unit: 'm³/ตัน', d: 3, color: '#38bdf8' }, bahtPerTon: { name: 'ค่าพลังงานรวม', unit: '฿/ตัน', d: 0, color: '#34d399' },
+  steamPerTon: { name: 'ไอน้ำ', unit: 'ตัน/ตัน', d: 3, color: '#94a3b8' }, waterPerTon: { name: 'น้ำ', unit: 'm³/ตัน', d: 3, color: '#38bdf8' }, bahtPerTon: { name: 'ค่าพลังงานรวม', unit: '฿/ตัน', d: 0, color: '#34d399' },
 };
 const Pct = ({ v }: { v: number | null }) => v == null ? <span>—</span> : <span style={{ color: Math.abs(v) < 0.5 ? 'var(--mut)' : v > 0 ? 'var(--crit)' : 'var(--ok)' }}>{v > 0 ? '▲' : v < 0 ? '▼' : '■'} {v >= 0 ? '+' : ''}{v.toFixed(1)}%</span>;
 

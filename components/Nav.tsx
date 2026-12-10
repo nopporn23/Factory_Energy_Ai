@@ -1,15 +1,29 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { UTILITIES } from '@/lib/utilities';
 import { useData } from './DataProvider';
+import ThemeToggle from './ThemeToggle';
+
+const GROUPS: { label: string; color: string; items: [string, string, string?][] }[] = [
+  { label: 'วิเคราะห์', color: '#a78bfa', items: [['/insights', 'สรุป AI'], ['/ml', 'AI พยากรณ์ & ตรวจผิดปกติ'], ['/sec', 'SEC พลังงานต่อตัน'], ['/results', 'ผลลัพธ์เทียบ Baseline'], ['/chat', 'ถาม AI']] },
+  { label: 'การเงิน', color: '#34d399', items: [['/cost', 'ค่าใช้จ่าย ฿'], ['/carbon', 'คาร์บอน'], ['/report', 'รายงานผู้บริหาร']] },
+  { label: 'จัดการ', color: '#22d3ee', items: [['/maintenance', 'บำรุงรักษา'], ['/data', 'ข้อมูล · อัปโหลด'], ['/devices', 'อุปกรณ์ Modbus'], ['/settings/notify', 'แจ้งเตือน'], ['/admin', 'ผู้ใช้ & Audit'], ['/system', 'สรุประบบ']] },
+];
 
 export default function Nav() {
-  const path = usePathname();
+  const path = usePathname(); const router = useRouter();
   const { snap, connected } = useData();
   const live = connected && snap;
+  const [open, setOpen] = useState<string | null>(null); const ref = useRef<HTMLElement>(null);
+  const [me, setMe] = useState<{ user: string | null; role: string | null; authRequired: boolean } | null>(null);
+  useEffect(() => { setOpen(null); void fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()).then(setMe).catch(() => undefined); }, [path]);
+  useEffect(() => { const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(null); }; document.addEventListener('click', h); return () => document.removeEventListener('click', h); }, []);
+  if (path === '/tv') return null; // โหมด TV เต็มจอไม่แสดงเมนู
+  const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); setMe(null); router.push('/login'); router.refresh(); };
   return (
-    <header className="nav">
+    <header className="nav" ref={ref}>
       <Link href="/" className="brand">
         <span className="logo" />
         <span>Factory Energy<small>ระบบบริหารจัดการพลังงานโรงงาน</small></span>
@@ -21,16 +35,18 @@ export default function Nav() {
             <i style={{ background: u.color }} />{u.short}
           </Link>
         ))}
-        <Link href="/insights" className={path.startsWith('/insights') ? 'on' : ''}><i style={{ background: '#a78bfa' }} />สรุป AI</Link>
-        <Link href="/carbon" className={path === '/carbon' ? 'on' : ''}><i style={{ background: '#f97316' }} />คาร์บอน</Link>
-        <Link href="/cost" className={path === '/cost' ? 'on' : ''}><i style={{ background: '#34d399' }} />ค่าใช้จ่าย ฿</Link>
-        <Link href="/chat" className={path === '/chat' ? 'on' : ''}><i style={{ background: '#c084fc' }} />ถาม AI</Link>
-        <Link href="/report" className={path === '/report' ? 'on' : ''}><i style={{ background: '#0ea5e9' }} />รายงาน</Link>
-        <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />อุปกรณ์</Link>
-        <Link href="/system" className={path === '/system' ? 'on' : ''}><i style={{ background: '#22d3ee' }} />สรุประบบ</Link>
-        <Link href="/settings/notify" className={path.startsWith('/settings') ? 'on' : ''}><i style={{ background: '#fb7185' }} />แจ้งเตือน</Link>
+        {GROUPS.map((g) => (
+          <div key={g.label} className={`dd ${open === g.label ? 'open' : ''}`}>
+            <button className={g.items.some(([h]) => path === h || (h !== '/' && path.startsWith(h))) ? 'on' : ''} onClick={() => setOpen(open === g.label ? null : g.label)} aria-expanded={open === g.label}>
+              <i style={{ background: g.color }} />{g.label} ▾
+            </button>
+            {open === g.label && <div className="ddm">{g.items.map(([h, t]) => <Link key={h} href={h} className={path === h ? 'on' : ''}>{t}</Link>)}</div>}
+          </div>
+        ))}
       </nav>
       <Link href="/tv" className="tvlink" onClick={() => { void document.documentElement.requestFullscreen?.().catch(() => undefined); }}>▶ TV</Link>
+      <ThemeToggle />
+      {me?.user ? <button className="userchip" onClick={() => void logout()} title="ออกจากระบบ">👤 {me.user} · ออก</button> : <Link href="/login" className="userchip">เข้าสู่ระบบ</Link>}
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
         <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}
       </div>

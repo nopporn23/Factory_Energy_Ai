@@ -81,7 +81,7 @@ export function analyze(u: UtilityId, now = Date.now()): MlSeries {
 export function ratioAnomalies(now = Date.now()): RatioAnomaly[] {
   const last = thDayIndex(now) - 1; const dis = Array.from({ length: 60 }, (_, i) => last - 59 + i);
   const defs: { key: string; u: UtilityId; name: string; badDir: 'high' | 'low'; color: string }[] = [
-    { key: 'boiler', u: 'steam', name: 'ประสิทธิภาพ Boiler (ประมาณ)', badDir: 'low', color: '#e2e8f0' },
+    { key: 'boiler', u: 'steam', name: 'ประสิทธิภาพ Boiler (ประมาณ)', badDir: 'low', color: '#94a3b8' },
     { key: 'waterloss', u: 'water', name: 'ส่วนต่างมิเตอร์น้ำหลัก–ย่อย', badDir: 'high', color: '#38bdf8' },
     { key: 'airspec', u: 'air', name: 'Specific Energy ลมอัด', badDir: 'high', color: '#34d399' },
   ];
