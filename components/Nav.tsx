@@ -22,6 +22,7 @@ export default function Nav() {
           </Link>
         ))}
         <Link href="/insights" className={path.startsWith('/insights') ? 'on' : ''}><i style={{ background: '#a78bfa' }} />สรุป AI</Link>
+        <Link href="/cost" className={path === '/cost' ? 'on' : ''}><i style={{ background: '#34d399' }} />ค่าใช้จ่าย ฿</Link>
         <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />สถานะอุปกรณ์</Link>
       </nav>
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
