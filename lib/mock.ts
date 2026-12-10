@@ -74,6 +74,15 @@ export function mockReadings(): MeterReading[] {
   const ratio = 13.4 + noise(0.35); // kg ไอน้ำ / L น้ำมัน
   const fuel = (steam * 1000) / ratio; // L/h
 
+  const feedT = 80 + 2 * Math.sin(t / 240) + noise(0.4); // °C
+  const fuelT = 110 + 1.5 * Math.sin(t / 300) + noise(0.3); // °C
+  const o2 = Math.max(1.5, 3.8 + 0.6 * Math.sin(t / 70) + noise(0.12));
+  const cems = {
+    o2, co: Math.max(5, 42 + 20 * Math.sin(t / 55) + noise(4)),
+    nox: 150 + 25 * Math.sin(t / 90) + noise(4), so2: 520 + 60 * Math.sin(t / 130) + noise(8),
+    dust: 38 + 8 * Math.sin(t / 77) + noise(1.5), temp: 200 + (steam / 6) * 15 + noise(1),
+  };
+
   // ---------- ลม ----------
   const airFlow = 18 + 3.5 * Math.sin(t / 260) + noise(0.5);
   const airP = 7.0 + 0.25 * Math.sin(t / 95) + noise(0.03);
@@ -94,8 +103,9 @@ export function mockReadings(): MeterReading[] {
     })),
     { id: 'WL-01', utility: 'water', name: 'ถังเก็บน้ำ', online: true, v: { level } },
     { id: 'SM-01', utility: 'steam', name: 'มิเตอร์ไอน้ำ Header', online: true, v: { flow: steam, total: integ('SM-01', 'total', steam, dt), pressure: press, temp } },
-    { id: 'BW-01', utility: 'steam', name: 'น้ำป้อน Boiler', online: true, v: { flow: feed, total: integ('BW-01', 'total', feed, dt) } },
-    { id: 'FO-01', utility: 'steam', name: 'น้ำมัน Boiler', online: true, v: { flow: fuel, total: integ('FO-01', 'total', fuel, dt) } },
+    { id: 'BW-01', utility: 'steam', name: 'น้ำป้อน Boiler', online: true, v: { flow: feed, total: integ('BW-01', 'total', feed, dt), temp: feedT } },
+    { id: 'FO-01', utility: 'steam', name: 'น้ำมัน Boiler', online: true, v: { flow: fuel, total: integ('FO-01', 'total', fuel, dt), temp: fuelT } },
+    { id: 'CE-01', utility: 'steam', name: 'CEMS ปล่อง Boiler', online: true, v: cems },
     { id: 'AM-01', utility: 'air', name: 'มิเตอร์ลม Main Header', online: true, v: { flow: airFlow, total: integ('AM-01', 'total', airFlow * 60, dt), pressure: airP } },
     { id: 'AC-01', utility: 'air', name: 'Air Compressor (กำลังไฟ)', online: true, v: { kw: compKw } },
   ];

@@ -1,4 +1,5 @@
 import type { Alert, Kpi, MeterReading } from '@/lib/types';
+import { CEMS_LIMITS } from '@/lib/limits';
 
 // ค่าสมมติสำหรับคำนวณประสิทธิภาพ Boiler (ประมาณการ — ปรับได้ผ่าน env)
 //  Δh = h(ไอน้ำอิ่มตัว ~10 bar abs ≈ 2778 kJ/kg) − h(น้ำป้อน ~80°C ≈ 335 kJ/kg) ≈ 2443 kJ/kg
@@ -44,6 +45,15 @@ export function computeAlerts(m: MeterReading[], kpi: Kpi): Alert[] {
     else if (sp < 7.5) add('steam-p', 'warn', 'steam', `ความดันไอน้ำต่ำ ${sp.toFixed(2)} bar`);
   }
   if (kpi.steamTph > 0 && kpi.boilerEffPct < 75) add('boiler-eff', 'warn', 'steam', `ประสิทธิภาพ Boiler (ประมาณ) ต่ำ ${kpi.boilerEffPct.toFixed(0)}%`);
+
+  if (m.find((x) => x.id === 'CE-01')?.online) {
+    (['nox', 'so2', 'dust'] as const).forEach((k) => {
+      const v = get(m, 'CE-01', k), lim = CEMS_LIMITS[k];
+      const nm = { nox: 'NOx', so2: 'SO₂', dust: 'ฝุ่น' }[k];
+      if (v > lim) add(`cems-${k}`, 'crit', 'steam', `ปล่อง ${nm} ${v.toFixed(0)} เกินเกณฑ์ ${lim} (เกณฑ์ตัวอย่าง)`);
+      else if (v > lim * 0.9) add(`cems-${k}`, 'warn', 'steam', `ปล่อง ${nm} ${v.toFixed(0)} ใกล้เกณฑ์ ${lim} (เกณฑ์ตัวอย่าง)`);
+    });
+  }
 
   const ap = get(m, 'AM-01', 'pressure');
   if (m.find((x) => x.id === 'AM-01')?.online) {

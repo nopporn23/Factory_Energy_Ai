@@ -33,7 +33,9 @@ export default function KpiStrip({ utility }: { utility: UtilityId }) {
       { label: 'อัตราไอน้ำ', value: fmt(k.steamTph, 2), unit: 't/h' },
       { label: 'ประสิทธิภาพ Boiler', value: fmt(k.boilerEffPct, 1), unit: '%', note: 'ประมาณการ' },
       { label: 'ไอน้ำ / น้ำมัน', value: fmt(k.steamPerFuel, 1), unit: 'kg/L' },
-      { label: 'น้ำมันสะสม', value: fmt(v('FO-01', 'total'), 0), unit: 'L' },
+      { label: 'อุณหภูมิน้ำเข้า Boiler', value: fmt(v('BW-01', 'temp'), 1), unit: '°C' },
+      { label: 'อุณหภูมิน้ำมันเตา', value: fmt(v('FO-01', 'temp'), 1), unit: '°C' },
+      { label: 'อุณหภูมิก๊าซปล่อง', value: fmt(v('CE-01', 'temp'), 0), unit: '°C' },
     ],
     air: [
       { label: 'อัตราการไหลลม', value: fmt(k.airFlow, 1), unit: 'Nm³/min' },

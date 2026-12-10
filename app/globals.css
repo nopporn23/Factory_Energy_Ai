@@ -89,3 +89,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
   .hud{position:static;width:auto;margin:12px;max-height:none}
   .hud.right{order:3}
 }
+
+.tag.cems{align-items:stretch;min-width:150px}
+.tag .rows{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:3px}
+.tag .rows i{font-style:normal;display:flex;align-items:baseline;gap:4px;font-size:11px;color:var(--tx)}
+.tag .rows em{background:none;color:var(--mut);padding:0;margin:0;font-size:10px;min-width:26px}
+.tag .rows b{font-size:13px;color:var(--c)}
+.tag .rows i.near b{color:var(--warn)}
+.tag .rows i.over b{color:var(--crit)}

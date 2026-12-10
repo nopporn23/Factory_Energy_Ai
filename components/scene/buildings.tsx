@@ -162,41 +162,105 @@ export function Compressor({ frac }: { frac: number }) {
   );
 }
 
-/* ================= Boiler house ================= */
+/* ================= Boiler (fire-tube หุ้มฉนวน) + ปล่อง + CEMS ================= */
+const Ring = ({ p, rad, tube = 0.035, rot = [0, 0, 0] as V3, c = '#9aa4b2' }: { p: V3; rad: number; tube?: number; rot?: V3; c?: string }) => (
+  <mesh position={p} rotation={rot} castShadow><torusGeometry args={[rad, tube, 8, 40]} /><meshStandardMaterial color={c} metalness={0.8} roughness={0.3} /></mesh>
+);
+const Valve = ({ p }: { p: V3 }) => (
+  <group position={p}>
+    <Cyl rad={0.13} h={0.3} c="#dc2626" m={0.3} ro={0.45} />
+    <Cyl p={[0, 0.3, 0]} rad={0.03} h={0.3} c="#94a3b8" m={0.8} />
+    <Ring p={[0, 0.46, 0]} rad={0.2} tube={0.03} rot={[Math.PI / 2, 0, 0]} c="#dc2626" />
+  </group>
+);
+
 export function Boiler({ steam, fuel }: { steam: number; fuel: number }) {
   const lamp = useRef<THREE.PointLight>(null);
   const flame = useRef<THREE.MeshStandardMaterial>(null);
+  const led = useRef<THREE.MeshBasicMaterial>(null);
   const f = useLive(fuel);
   useFrame(({ clock }) => {
     const fl = 0.7 + Math.sin(clock.elapsedTime * 9) * 0.15 + Math.sin(clock.elapsedTime * 23) * 0.08;
-    if (lamp.current) lamp.current.intensity = f.current * 12 * fl;
-    if (flame.current) flame.current.emissiveIntensity = 0.3 + f.current * 2.4 * fl;
+    if (lamp.current) lamp.current.intensity = f.current * 10 * fl;
+    if (flame.current) flame.current.emissiveIntensity = 0.3 + f.current * 2.6 * fl;
+    if (led.current) led.current.color.set(Math.sin(clock.elapsedTime * 3) > 0 ? '#86efac' : '#14532d').multiplyScalar(2);
   });
+  const WHITE = '#eef1f6';
+  const bands = [-2.4, -1.6, -0.8, 0, 0.8, 1.6, 2.4];
   return (
     <group position={[10.5, 0, -4]}>
-      <Box p={[0, 0.2, 0]} s={[8, 0.4, 5]} c="#3b4658" ro={0.95} shadow={false} />
-      <Box p={[0, 0.55, 0]} s={[5.8, 0.35, 2.2]} c="#1f2937" />
-      <Cyl p={[0, 1.95, 0]} rad={1.3} h={5.4} rot={[0, 0, Math.PI / 2]} c="#8497b3" m={0.65} ro={0.35} />
-      {[-2.7, 2.7].map((x) => <mesh key={x} position={[x, 1.95, 0]} scale={[0.35, 1, 1]} castShadow><sphereGeometry args={[1.3, 24, 16]} /><meshStandardMaterial color="#8497b3" metalness={0.65} roughness={0.35} /></mesh>)}
-      {[-2, -0.7, 0.7, 2].map((x) => <mesh key={x} position={[x, 1.95, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[1.31, 0.05, 8, 32]} /><meshStandardMaterial color="#475569" metalness={0.7} roughness={0.4} /></mesh>)}
-      {/* หัวเผา */}
-      <Cyl p={[-3.2, 1.95, 0]} rad={0.75} h={0.5} rot={[0, 0, Math.PI / 2]} c="#374151" m={0.7} />
-      <mesh position={[-3.5, 1.95, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.45, 0.45, 0.1, 20]} /><meshStandardMaterial ref={flame} color="#7c2d12" emissive="#f97316" /></mesh>
-      <pointLight ref={lamp} position={[-4.3, 1.95, 0]} color="#fb923c" distance={8} />
-      {/* ปล่อง */}
-      {[4.1, 6.3, 8.5, 10.7].map((y, i) => <Cyl key={y} p={[1.8, y, 0]} rad={0.5} rtop={0.45} h={2.2} c={i % 2 ? '#f1f5f9' : '#dc2626'} m={0.3} ro={0.5} />)}
-      <Cyl p={[1.8, 11.85, 0]} rad={0.55} h={0.12} c="#374151" />
-      <Puffs p={[1.8, 12, 0]} rate={steam} rise={4.5} size={0.55} drift={1.1} />
-      {/* header ไอน้ำ */}
-      <Cyl p={[-0.6, 3.5, 0]} rad={0.14} h={1.2} c="#cbd5e1" m={0.7} />
-      <Cyl p={[-2.55, 4.05, 0]} rad={0.22} h={3.9} rot={[0, 0, Math.PI / 2]} c="#e2e8f0" m={0.7} ro={0.3} />
-      <Cyl p={[-0.6, 3.9, 0]} rad={0.14} h={0.6} c="#cbd5e1" m={0.7} />
-      <Cyl p={[0.2, 3.35, 0]} rad={0.2} h={0.08} rot={[Math.PI / 2, 0, 0]} c="#f8fafc" />
-      <Ball p={[0.2, 3.35, 0.06]} rad={0.07} glowColor="#4ade80" />
-      {/* Deaerator */}
-      <Cyl p={[0.2, 4.7, -2.1]} rad={0.65} h={3.2} rot={[0, 0, Math.PI / 2]} c="#7f92ad" m={0.6} />
-      {[-1, 1].map((x) => <Cyl key={x} p={[0.2 + x, 3.7, -2.1]} rad={0.08} h={1.6} c="#475569" />)}
-      <Cyl p={[3.6, 1.2, -1.6]} rad={0.85} h={2.2} c="#94a3b8" m={0.55} />
+      <Box p={[0, 0.1, -1.2]} s={[11, 0.2, 7.6]} c="#2a3446" ro={0.95} shadow={false} />
+      {/* ฐาน + ตัวหม้อ */}
+      <Box p={[0, 0.35, 0]} s={[6.6, 0.3, 2.8]} c="#141922" m={0.4} />
+      {[-2, 2].map((x) => <Box key={x} p={[x, 0.78, 0]} s={[0.5, 0.6, 2.2]} c="#1f2937" />)}
+      <Cyl p={[0, 2.15, 0]} rad={1.4} h={5.6} rot={[0, 0, Math.PI / 2]} c={WHITE} m={0.55} ro={0.3} seg={48} />
+      {bands.map((x) => <Ring key={x} p={[x, 2.15, 0]} rad={1.41} rot={[0, Math.PI / 2, 0]} />)}
+      <mesh position={[-2.8, 2.15, 0]} scale={[0.3, 1, 1]} castShadow><sphereGeometry args={[1.4, 32, 20]} /><meshStandardMaterial color={WHITE} metalness={0.55} roughness={0.3} /></mesh>
+      {/* หัวหม้อสีแดง + หัวเผา */}
+      <Cyl p={[3.05, 2.15, 0]} rad={1.43} h={0.5} rot={[0, 0, Math.PI / 2]} c="#c81e1e" m={0.3} ro={0.45} seg={48} />
+      <Cyl p={[3.35, 2.15, 0]} rad={0.95} h={0.14} rot={[0, 0, Math.PI / 2]} c="#9f1717" m={0.4} />
+      <Box p={[3.85, 2.15, 0]} s={[0.9, 1.0, 1.1]} c="#111827" m={0.5} />
+      <Cyl p={[3.95, 3.0, 0]} rad={0.55} h={0.9} rot={[Math.PI / 2, 0, 0]} c="#c81e1e" m={0.3} ro={0.4} />
+      <mesh position={[4.34, 2.15, 0]}><sphereGeometry args={[0.14, 14, 14]} /><meshStandardMaterial ref={flame} color="#7c2d12" emissive="#f97316" /></mesh>
+      <pointLight ref={lamp} position={[5, 2.15, 0]} color="#fb923c" distance={7} />
+      <Cyl p={[3.6, 0.95, 1.3]} rad={0.26} h={1.7} rot={[0, 0, Math.PI / 2]} c="#475569" m={0.7} />
+      {/* ตู้ควบคุม */}
+      <Box p={[3.3, 1.0, -1.9]} s={[0.8, 1.6, 0.5]} c="#cbd5e1" m={0.4} />
+      <mesh position={[3.3, 1.5, -1.64]}><sphereGeometry args={[0.06, 10, 10]} /><meshBasicMaterial ref={led} toneMapped={false} /></mesh>
+      <Box p={[3.3, 1.1, -1.64]} s={[0.5, 0.3, 0.02]} c="#0b1220" e="#38bdf8" ei={0.9} shadow={false} />
+
+      {/* header ไอน้ำ (หุ้มฉนวน) + วาล์วแดง */}
+      <Cyl p={[0.6, 4.3, 0]} rad={0.18} h={1.5} c={WHITE} m={0.6} ro={0.35} />
+      <Valve p={[0.6, 3.85, 0]} />
+      <Cyl p={[-1.95, 5.0, 0]} rad={0.28} h={5.1} rot={[0, 0, Math.PI / 2]} c={WHITE} m={0.55} ro={0.3} />
+      {[-4, -3, -2, -1, 0].map((x) => <Ring key={x} p={[x + 0.1, 5.0, 0]} rad={0.29} rot={[0, Math.PI / 2, 0]} />)}
+      <Cyl p={[-1, 5.0, 0.3]} rad={0.17} h={0.06} rot={[Math.PI / 2, 0, 0]} c="#f8fafc" />
+      <Ball p={[-1, 5.0, 0.35]} rad={0.05} glowColor="#4ade80" />
+      {[-0.7, -1.3].map((x) => <Cyl key={x} p={[x, 3.95, 0.5]} rad={0.08} h={0.8} c="#cbd5e1" m={0.9} ro={0.2} />)}
+
+      {/* Flue + ปล่อง + บันไดกรง */}
+      <Box p={[-2.8, 3.95, 0]} s={[1.0, 0.9, 1.0]} c={WHITE} m={0.5} />
+      <Cyl p={[-2.8, 4.2, -1.5]} rad={0.42} h={2.4} rot={[Math.PI / 2, 0, 0]} c={WHITE} m={0.55} ro={0.3} />
+      <Box p={[-2.8, 0.2, -3.1]} s={[1.8, 0.4, 1.8]} c="#4b5563" ro={0.9} />
+      <Cyl p={[-2.8, 6.4, -3.1]} rad={0.5} rtop={0.42} h={12} c="#d3d9e2" m={0.85} ro={0.22} />
+      {[2, 4, 6, 8, 10, 12].map((y) => <Ring key={y} p={[-2.8, y, -3.1]} rad={y < 6 ? 0.5 - (y - 0.4) * 0.0067 : 0.47 - (y - 6) * 0.004} tube={0.03} rot={[Math.PI / 2, 0, 0]} />)}
+      {[-3.4, -2.8].map((z) => <Box key={z} p={[-2.15, 4.8, z]} s={[0.05, 8.8, 0.05]} c="#6b7280" m={0.6} />)}
+      {Array.from({ length: 17 }, (_, i) => 0.7 + i * 0.5).map((y) => <Box key={y} p={[-2.15, y, -3.1]} s={[0.04, 0.04, 0.6]} c="#6b7280" m={0.6} shadow={false} />)}
+      {[3, 5, 7, 8.8].map((y) => <Ring key={y} p={[-2.15, y, -3.1]} rad={0.45} tube={0.015} rot={[0, Math.PI / 2, 0]} c="#6b7280" />)}
+      <Puffs p={[-2.8, 12.4, -3.1]} rate={steam} rise={4.5} size={0.5} drift={1.1} color="#c6cfdc" />
+
+      {/* CEMS: ช่องเก็บตัวอย่างที่ปล่อง + ตู้วิเคราะห์ */}
+      <Cyl p={[-2.8, 7.0, -3.1]} rad={1.05} h={0.08} c="#475569" m={0.6} />
+      <Ring p={[-2.8, 7.9, -3.1]} rad={1.05} tube={0.02} rot={[Math.PI / 2, 0, 0]} c="#cbd5e1" />
+      {Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).map((a) => <Box key={a} p={[-2.8 + Math.cos(a) * 1.05, 7.45, -3.1 + Math.sin(a) * 1.05]} s={[0.04, 0.9, 0.04]} c="#cbd5e1" shadow={false} />)}
+      <Cyl p={[-2.8 - 0.62, 7.5, -3.1]} rad={0.09} h={0.5} rot={[0, 0, Math.PI / 2]} c="#94a3b8" m={0.8} />
+      <Cyl p={[-3.1, 4.3, -2.75]} rad={0.035} h={6.4} c="#64748b" m={0.7} />
+      <Box p={[-1.0, 1.1, -3.9]} s={[1.0, 2.2, 0.7]} c="#f1f5f9" m={0.3} />
+      <Box p={[-1.0, 1.5, -3.53]} s={[0.7, 0.5, 0.02]} c="#0b1220" e="#22d3ee" ei={1.4} shadow={false} />
+      <Ball p={[-1.0, 0.8, -3.53]} rad={0.05} glowColor="#4ade80" />
+
+      {/* แท่น Deaerator + ท่อ + ปั๊ม */}
+      <group position={[2.6, 0, -3.6]}>
+        {[[-1.6, -0.9], [1.6, -0.9], [-1.6, 0.9], [1.6, 0.9]].map(([x, z], i) => <Box key={i} p={[x, 1.65, z]} s={[0.12, 3.3, 0.12]} c="#111827" m={0.5} />)}
+        <Box p={[0, 3.3, 0]} s={[3.6, 0.12, 2.1]} c="#1f2937" m={0.5} />
+        {[-1.7, 0, 1.7].flatMap((x) => [-1, 1].map((z) => <Box key={`${x}${z}`} p={[x, 3.8, z]} s={[0.04, 1.0, 0.04]} c="#e2e8f0" shadow={false} />))}
+        {[-1, 1].map((z) => <Box key={z} p={[0, 4.3, z]} s={[3.5, 0.04, 0.04]} c="#e2e8f0" shadow={false} />)}
+        <Cyl p={[0, 4.1, 0]} rad={0.68} h={2.7} rot={[0, 0, Math.PI / 2]} c="#dfe5ee" m={0.6} ro={0.3} />
+        {[-1.35, 1.35].map((x) => <mesh key={x} position={[x, 4.1, 0]} scale={[0.35, 1, 1]} castShadow><sphereGeometry args={[0.68, 20, 14]} /><meshStandardMaterial color="#dfe5ee" metalness={0.6} roughness={0.3} /></mesh>)}
+        {[-0.8, 0.8].map((x) => <Box key={x} p={[x, 3.5, 0]} s={[0.3, 0.3, 1.0]} c="#334155" />)}
+        <Cyl p={[0.3, 5.0, 0]} rad={0.07} h={1.0} c="#cbd5e1" m={0.8} />
+        <Cyl p={[-1.0, 1.7, 0.7]} rad={0.13} h={3.2} c={WHITE} m={0.5} />
+        <Valve p={[-1.0, 0.9, 0.7]} />
+        <Cyl p={[-1.0, 0.45, 1.2]} rad={0.22} h={0.9} rot={[0, 0, Math.PI / 2]} c="#1d4ed8" m={0.5} />
+        <Box p={[-1.0, 0.1, 1.2]} s={[1.4, 0.2, 0.7]} c="#111827" />
+        {[0, 1, 2, 3].map((i) => (
+          <group key={i} position={[0.9 + i * 0.4, 0, 1.3]}>
+            <Cyl p={[0, 1.5, 0]} rad={0.1} h={3} c="#d1d5db" m={0.8} ro={0.25} />
+            <Valve p={[0, 1.1, 0]} />
+          </group>
+        ))}
+        <Cyl p={[1.5, 0.35, 1.3]} rad={0.13} h={1.8} rot={[0, 0, Math.PI / 2]} c="#d1d5db" m={0.8} ro={0.25} />
+      </group>
     </group>
   );
 }
@@ -228,7 +292,7 @@ export function WaterTower({ level }: { level: number }) {
     w.current.position.y = 5 + w.current.scale.y * 1.3;
   });
   return (
-    <group position={[15, 0, 7]}>
+    <group position={[16, 0, -12]}>
       {[[-1.1, -1.1], [1.1, -1.1], [1.1, 1.1], [-1.1, 1.1]].map(([x, z], i) => <Cyl key={i} p={[x, 2.5, z]} rad={0.1} h={5} c="#7a8aa3" m={0.8} ro={0.4} />)}
       {[1.2, 2.8, 4.4].map((y) => <Box key={y} p={[0, y, 0]} s={[2.3, 0.06, 0.06]} c="#64748b" />)}
       {[1.2, 2.8, 4.4].map((y) => <Box key={'z' + y} p={[0, y, 0]} s={[0.06, 0.06, 2.3]} c="#64748b" />)}
