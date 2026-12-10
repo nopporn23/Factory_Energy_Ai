@@ -1,0 +1,49 @@
+/* กราฟ SVG เขียนเอง — ขนาดตัวอักษรคิดเป็นพิกเซลจริง (viewBox = ความกว้างคอนเทนเนอร์) */
+.ch-frame{position:relative;width:100%;min-width:0}
+.ch-svg{display:block;max-width:100%;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ch-tick{fill:var(--mut);font-size:11px;font-family:var(--f-num),var(--f-th),sans-serif;font-variant-numeric:tabular-nums}
+.ch-axis-title{fill:var(--mut);font-size:11px}
+.ch-grid{stroke:var(--line);stroke-width:1}
+.ch-axis{stroke:var(--line-2);stroke-width:1}
+.ch-lbl{fill:var(--tx);font-size:11px;font-family:var(--f-th),var(--f-en),sans-serif}
+.ch-lbl-m{fill:var(--mut);font-size:11px;font-family:var(--f-num),var(--f-th),sans-serif;font-variant-numeric:tabular-nums}
+.ch-ref-t{font-size:11px;font-family:var(--f-th),sans-serif}
+.ch-cross{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
+.ch-dot{stroke:var(--bg);stroke-width:2;pointer-events:none}
+.ch-hit{fill:transparent}
+.ch-tip{position:absolute;z-index:5;pointer-events:none;background:rgba(6,11,22,.96);color:#e8eef8;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.5);width:max-content;max-width:min(240px,calc(100% - 4px));left:0;top:0}
+.ch-tip b{font-weight:600}
+.ch-tip .t{font-weight:600;margin-bottom:3px;color:#fff}
+.ch-tip .r{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ch-tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none}
+.ch-tip .r span:last-child{margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}
+.ch-tip .s{color:#9fb2cc;font-size:11px;margin-top:3px;white-space:normal}
+.ch-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:12px;color:var(--mut)}
+.ch-legend li{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.ch-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.ch-legend i.ln{height:3px;border-radius:2px;width:16px}
+/* ----- animation (CSS ล้วน สั้น) ----- */
+.ch-line{stroke-dasharray:1;stroke-dashoffset:1;animation:ch-draw .9s cubic-bezier(.3,.7,.2,1) forwards}
+.ch-fade{animation:ch-fade .6s ease both}
+.ch-area{animation:ch-fade .9s ease both}
+.ch-bar{transform-box:fill-box;transform-origin:50% 100%;animation:ch-grow .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*16ms)}
+.ch-arc{animation:ch-fade .6s ease both;animation-delay:calc(var(--i,0)*50ms)}
+.ch-cell{animation:ch-fade .5s ease both;animation-delay:calc(var(--i,0)*12ms)}
+.ch-rib{animation:ch-fade .7s ease both;animation-delay:calc(var(--i,0)*40ms)}
+.ch-hl{transition:opacity .15s,filter .15s}
+@keyframes ch-draw{to{stroke-dashoffset:0}}
+@keyframes ch-fade{from{opacity:0}to{opacity:1}}
+@keyframes ch-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.ch-line,.ch-fade,.ch-area,.ch-bar,.ch-arc,.ch-cell,.ch-rib{animation:none!important;stroke-dashoffset:0!important}.ch-hl{transition:none}}
+.ch-heat-legend{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.ch-heat-legend .bar{flex:1 1 120px;min-width:100px;height:10px;border-radius:5px;border:1px solid var(--line)}
+.ch-donut{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center}
+.ch-donut .ch-frame{flex:0 0 auto}
+.ch-donut ul{flex:1 1 170px;min-width:0;list-style:none;margin:0;padding:0;font-size:12px}
+.ch-donut li{display:grid;grid-template-columns:10px 1fr auto auto;gap:4px 8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.ch-donut li:last-child{border-bottom:0}
+.ch-donut li i{width:10px;height:10px;border-radius:3px}
+.ch-donut li .v{font-variant-numeric:tabular-nums;color:var(--tx)}
+.ch-donut li .p{font-variant-numeric:tabular-nums;color:var(--mut);min-width:44px;text-align:right}
+.ch-donut li{cursor:default}
+.ch-halo{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}

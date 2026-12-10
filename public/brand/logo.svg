@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="Factory Energy AI">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00D9FF"/><stop offset="1" stop-color="#00E5A0"/></linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00D9FF"/><stop offset="1" stop-color="#00E5A0"/></linearGradient>
+  </defs>
+  <path d="M6 57V35l12-8v8l12-8v8l12-8V12h8v45z" fill="url(#g)" opacity=".92"/>
+  <path d="M30 36 22.5 48H29l-3 9 12-14h-7l3-7z" fill="#FFB020" stroke="#060B16" stroke-width="1.2" stroke-linejoin="round"/>
+  <g stroke="#8B5CF6" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M14 15l10-5 9 7M33 17l9 9"/></g>
+  <g fill="#8B5CF6" stroke="#060B16" stroke-width="1"><circle cx="14" cy="15" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="33" cy="17" r="3"/></g>
+  <text x="68" y="32" font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="25" font-weight="700" fill="#E8EEF8">Factory</text>
+  <text x="68" y="55" font-family="'Space Grotesk','Inter',system-ui,sans-serif" font-size="25" font-weight="700" fill="url(#t)">Energy AI</text>
+</svg>

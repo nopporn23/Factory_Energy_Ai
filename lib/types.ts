@@ -54,6 +54,11 @@ export interface Alert {
   level: 'warn' | 'crit';
   utility: UtilityId;
   text: string;
+  /** (ไม่บังคับ) ข้อมูลเชิงโครงสร้างสำหรับ Alarm Center */
+  equipment?: string;
+  value?: number | null;
+  unit?: string;
+  threshold?: number | null;
 }
 
 export interface Snapshot {

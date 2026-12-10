@@ -1,4 +1,6 @@
 // ศูนย์กลางข้อมูล: poll มิเตอร์ (mock หรือ Modbus) แล้วกระจายให้ผู้ชมผ่าน SSE
+import { processAlarms } from '@/lib/alarms';
+import { recordHourly } from '@/lib/hourly';
 import type { MeterReading, Snapshot } from '@/lib/types';
 import { DEVICES } from '@/config/devices';
 import { computeAlerts, computeKpi } from '@/lib/kpi';
@@ -86,6 +88,7 @@ async function tick() {
     const kpi = computeKpi(meters);
     hub.latest = { ts: Date.now(), source: SOURCE, meters, kpi, alerts: computeAlerts(meters, kpi) };
     hub.listeners.forEach((l) => l(hub.latest!));
+    try { processAlarms(hub.latest); recordHourly(hub.latest); } catch { /* ไม่ให้กระทบการอ่านค่า */ }
     void dispatchAlerts(hub.latest.alerts, SOURCE).catch(() => undefined);
   } finally {
     hub.busy = false;

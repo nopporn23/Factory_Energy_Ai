@@ -123,3 +123,14 @@ Scope 1 (น้ำมันเตา Boiler) + Scope 2 (ไฟฟ้า Grid) = 
 4. Edge→Cloud: บน Railway ตั้ง `DATA_SOURCE=push`, `INGEST_KEY`; ใน Local server รัน `CLOUD_URL=https://… INGEST_KEY=… node scripts/edge-agent.mjs`
 
 > ⚠ โมดูล ML เป็นแบบจำลองสถิติขนาดเล็ก ไม่ใช่ deep learning; ผลลัพธ์/SEC/Baseline เป็นการประมาณ และต้องให้วิศวกรทบทวนก่อนใช้ตัดสินใจหรืออ้างอิงในข้อเสนอขอทุน
+
+## Design v2 — Industrial Energy Command Center
+
+- **ดีไซน์ซิสเต็ม:** `app/design.css` (โทเคนสี/ฟอนต์/คอมโพเนนต์ `.ds-*`), `app/shell.css` (sidebar + top bar) · พาเลต: BG `#060B16`, Surface `#101D30`, Cyan `#00D9FF`, Emerald `#00E5A0`, Amber `#FFB020`, Purple `#8B5CF6`, Critical `#FF4757` · สีระบบ: ไฟฟ้า=เหลือง, ไอน้ำ=ม่วง, น้ำ=ฟ้า, ลมอัด=เขียว, เชื้อเพลิง=ส้ม
+- **ฟอนต์:** IBM Plex Sans Thai + Inter + Space Grotesk ผ่าน `@fontsource/*` (self-host — ใช้ได้ในเครือข่ายโรงงานที่ไม่มีอินเทอร์เน็ต)
+- **โครงหน้า:** Sidebar ย่อ/ขยายได้ (เดสก์ท็อป) + Drawer (มือถือ) · Top bar: สถานะ LIVE/DEMO/STALE/OFFLINE, เวลา, เวลาอัปเดตล่าสุด, กระดิ่งแจ้งเตือน, เต็มจอ, โหมด TV, ธีม
+- **ธีม:** ค่าเริ่มต้นโหมดมืด (สลับสว่างได้)
+- **Command Center (/):** KPI 9 ตัว (+ฐานเทียบค่าเฉลี่ย 7 วัน, sparkline) · 3D Digital Twin: เปิด/ปิดชั้นสาธารณูปโภค, กลางวัน/กลางคืน, มุมกล้องพร้อมเลื่อนนุ่มนวล, จุดสถานะอุปกรณ์ (ทำงาน/หยุด/เตือน/Alarm) คลิกดูรายละเอียด, คุณภาพภาพปรับอัตโนมัติ (มือถือ/FPS ต่ำ), Fallback เมื่อไม่มี WebGL · โหมด TV วนมุมกล้องอัตโนมัติ
+- **หน้าใหม่:** `/alarms` ศูนย์แจ้งเตือน (debounce, รับทราบ, ประวัติ, เก็บใน `DATA_DIR/alarms.json`) · `/ai` AI Intelligence (แยก "คำนวณจริง/กฎ/LLM/จำลอง" ชัดเจน) · `/analytics` กราฟวิเคราะห์ (Sankey, Heatmap, เทียบช่วงเวลา, Peak, SEC, คาร์บอน, เป้าหมาย)
+- **โลโก้:** `public/brand/` (`logo.svg`, `logo-mark.svg`, `app-icon.svg`), ไอคอนแอป/แอปเปิลทัช/maskable ใน `public/icons/`, favicon `app/icon.svg`
+- ฟังก์ชันหลังบ้าน/API/ฐานข้อมูล/Modbus/Auth/Railway **ไม่ถูกเปลี่ยน** (เพิ่ม API ใหม่เท่านั้น: `/api/overview`, `/api/alarms`, `/api/analytics`, `/api/ai/intel`)

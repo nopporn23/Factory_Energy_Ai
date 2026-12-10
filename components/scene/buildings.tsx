@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Ball, Box, Cyl, Fan, PVArray, Puffs, useLive, glow, type V3 } from './parts';
 
-export const C = { elec: '#fbbf24', solar: '#fb923c', water: '#38bdf8', feed: '#7dd3fc', steam: '#e2e8f0', air: '#34d399', oil: '#f59e0b' };
+export const C = { elec: '#facc15', solar: '#ffb020', water: '#00d9ff', feed: '#7be8ff', steam: '#b69cff', air: '#00e5a0', oil: '#ff8a3d' };
 
 /* ================= โรงงานหลัก + Solar หลังคา ================= */
 export function Hall({ pv }: { pv: number }) {
@@ -347,20 +347,20 @@ export function PVField({ frac }: { frac: number }) {
 }
 
 /* ================= พื้น ถนน โคมไฟ ================= */
-export function Site() {
+export function Site({ night = true }: { night?: boolean }) {
   const dashes = Array.from({ length: 16 }, (_, i) => -28 + i * 3.8);
   const lamps = [-24, -14, -4, 6, 16, 26];
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#0a1220" roughness={1} /></mesh>
-      <Box p={[0, 0.02, -1]} s={[48, 0.04, 32]} c="#1c2940" ro={0.95} shadow={false} />
-      <Box p={[0, 0.03, 15.5]} s={[70, 0.05, 5]} c="#151d2c" ro={0.9} shadow={false} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow><planeGeometry args={[200, 200]} /><meshStandardMaterial color={night ? "#0a1220" : "#6f86a3"} roughness={1} /></mesh>
+      <Box p={[0, 0.02, -1]} s={[48, 0.04, 32]} c={night ? "#1c2940" : "#95a6bd"} ro={0.95} shadow={false} />
+      <Box p={[0, 0.03, 15.5]} s={[70, 0.05, 5]} c={night ? "#151d2c" : "#5d6b7e"} ro={0.9} shadow={false} />
       {dashes.map((x) => <Box key={x} p={[x, 0.07, 15.5]} s={[1.8, 0.02, 0.12]} c="#e2e8f0" e="#e2e8f0" ei={0.35} shadow={false} />)}
       {lamps.map((x) => (
         <group key={x} position={[x, 0, 12.4]}>
           <Cyl p={[0, 2.5, 0]} rad={0.06} h={5} c="#64748b" m={0.7} />
           <Box p={[0, 5.05, 0.4]} s={[0.15, 0.12, 0.9]} c="#475569" />
-          <Box p={[0, 4.97, 0.75]} s={[0.35, 0.08, 0.25]} c="#fff7d6" e="#fde68a" ei={2.2} shadow={false} />
+          <Box p={[0, 4.97, 0.75]} s={[0.35, 0.08, 0.25]} c="#fff7d6" e="#fde68a" ei={night ? 2.2 : 0} shadow={false} />
         </group>
       ))}
       {/* ป้ายโรงงาน */}

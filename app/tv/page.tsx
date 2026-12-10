@@ -7,6 +7,7 @@ import { useSceneData } from '@/components/useSceneData';
 import { useInsights, StatusChip } from '@/components/AiSummaryCard';
 import { utilityInfo } from '@/lib/utilities';
 import { fmt } from '@/lib/format';
+import { computeEquipment } from '@/components/scene/equipment';
 import { CEMS_LIMITS } from '@/lib/limits';
 import type { CarbonReport } from '@/lib/carbon';
 import type { CostReport } from '@/lib/cost';
@@ -91,7 +92,7 @@ export default function Page() {
           </div>
         </aside>
 
-        <section className="tvscene"><Scene data={data} selected={null} onSelect={() => undefined} cam={[[44, 20, 46], [2, 4, -3]]} /></section>
+        <section className="tvscene"><Scene data={data} selected={null} onSelect={() => undefined} cam={[[44, 20, 46], [2, 4, -3]]} tour autoRotate={false} equip={computeEquipment(data, snap?.alerts ?? [], !!snap && connected)} /></section>
 
         <aside className="tvcol">
           <div className="tvk tvai">
