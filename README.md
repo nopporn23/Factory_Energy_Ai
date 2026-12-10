@@ -1,0 +1,43 @@
+# Factory Energy — ระบบบริหารจัดการพลังงานโรงงาน
+
+Next.js 15 (App Router) + React Three Fiber · ไฟฟ้า / Solar / น้ำ / ไอน้ำ+Boiler / ลมอัด · อ่านมิเตอร์ผ่าน Modbus TCP
+
+## รันในเครื่อง
+```bash
+npm install
+npm run dev        # http://localhost:3000  (DATA_SOURCE=mock เป็นค่าเริ่มต้น)
+```
+
+## โครงสร้าง
+| ส่วน | ไฟล์ |
+|---|---|
+| รายการมิเตอร์ + Modbus register map | `config/devices.ts` |
+| Modbus TCP client (FC03/FC04, f32/u16/i16/u32) | `lib/modbus/client.ts` |
+| ตัวจำลองข้อมูล (mockup) | `lib/mock.ts` |
+| Poller + SSE hub, สลับ mock/modbus | `lib/source.ts`, `app/api/stream` |
+| KPI + Alert rules | `lib/kpi.ts` |
+| Dashboard 3D | `components/Scene.tsx`, `components/Dashboard.tsx` |
+| หน้ารายละเอียดแต่ละระบบ | `app/u/[id]`, `components/UtilityDetail.tsx` |
+
+API: `GET /api/snapshot` (JSON), `GET /api/stream` (SSE ทุก 1–2 วินาที), `GET /api/health`
+
+## ขึ้น Railway
+1. Push repo → Railway → New Project → Deploy from GitHub (ใช้ `railway.json` ที่มีให้)
+2. ตั้ง Variable `DATA_SOURCE=mock` (ตอนนี้ใช้ข้อมูลจำลอง)
+3. Generate Domain ที่ Settings → Networking
+
+### ⚠ ข้อควรระวังเมื่อต่อ Modbus จริง
+- Railway อยู่บน Cloud — **เข้าถึง IP วงใน (192.168.x.x) ของโรงงานไม่ได้โดยตรง**
+- ห้ามเปิด Port 502 ของมิเตอร์/PLC สู่ Internet (Modbus ไม่มี authentication/encryption — เสี่ยงต่อการควบคุมอุปกรณ์/ระบบความปลอดภัย)
+- ทางเลือกที่แนะนำ: (ก) ติดตั้ง Edge gateway ในโรงงาน poll Modbus แล้ว push ข้อมูลออกไป Cloud (outbound เท่านั้น) หรือ (ข) VPN/Tailscale ระหว่าง Railway กับเครือข่ายโรงงาน
+- ควรแยกเครือข่าย OT/IT และขอความเห็นจากฝ่าย IT Security ก่อนเชื่อมต่อ
+
+## เปลี่ยนเป็นมิเตอร์จริง
+1. แก้ `config/devices.ts`: host, unit ID, register address, type (`f32` ฯลฯ), `wordSwap`, `scale` ให้ตรง datasheet แต่ละรุ่น (ค่าที่ใส่ไว้เป็น placeholder)
+2. ตั้ง `DATA_SOURCE=modbus`
+3. ทดสอบ driver ได้ด้วย `npm run mock:modbus` (เซิร์ฟเวอร์ Modbus จำลองที่ port 5020) — driver ผ่านการทดสอบกับตัวจำลองนี้เท่านั้น ยังไม่เคยทดสอบกับมิเตอร์จริง
+
+## สมมติฐาน (ประมาณการ — ควรตรวจสอบ)
+- Solar ต่อฝั่งโหลด (behind-the-meter): โหลดรวม = Main incomer + Solar
+- Boiler efficiency = (ไอน้ำ kg/h × Δh) ÷ (น้ำมัน L/h × ค่าความร้อน). ค่าเริ่มต้น Δh = 2,443 kJ/kg (ไอน้ำอิ่มตัว ~10 bar abs, น้ำป้อน ~80°C), ค่าความร้อนน้ำมัน 38,000 kJ/L — ปรับด้วย env ให้ตรงชนิดน้ำมันและสภาพจริง
+- เกณฑ์ Alert (ความดันไอน้ำ/ลม, ระดับถัง, PF) ใน `lib/kpi.ts` เป็นค่าตัวอย่าง

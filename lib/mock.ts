@@ -1,0 +1,103 @@
+// ตัวจำลองข้อมูล (mockup) — สร้างค่าที่สมเหตุสมผลและสอดคล้องกันระหว่างมิเตอร์
+import type { MeterReading } from '@/lib/types';
+import { DEVICES } from '@/config/devices';
+
+const TH_OFFSET_H = 7;
+const noise = (a: number) => (Math.random() - 0.5) * 2 * a;
+
+interface MockState { last: number; tot: Record<string, number>; }
+const g = globalThis as unknown as { __mock?: MockState };
+const st: MockState = (g.__mock ??= {
+  last: Date.now(),
+  // ค่าสะสมเริ่มต้น (สมมติ)
+  tot: {
+    'EM-01.kwh': 1_284_500, 'EM-02.kwh': 2_104_300, 'EM-03.kwh': 612_800, 'EM-04.kwh': 298_400,
+    'PV-01.kwh': 184_200, 'PV-02.kwh': 96_700,
+    'WM-01.total': 48_210, 'WM-02.total': 27_950, 'WM-03.total': 8_430,
+    'SM-01.total': 15_320, 'BW-01.total': 16_040, 'FO-01.total': 1_152_000,
+    'AM-01.total': 21_800_000,
+  },
+});
+
+const integ = (id: string, key: string, ratePerHour: number, dt: number) => {
+  const k = `${id}.${key}`;
+  st.tot[k] = (st.tot[k] ?? 0) + (ratePerHour * dt) / 3600;
+  return st.tot[k];
+};
+
+// ตัวแปรสะสม "วันนี้" ของ Solar: reset ตอนเที่ยงคืนเวลาไทย
+const dayKey = () => Math.floor((Date.now() + TH_OFFSET_H * 3600_000) / 86_400_000);
+let solarDay = dayKey();
+
+export function mockReadings(): MeterReading[] {
+  const now = Date.now();
+  const dt = Math.min((now - st.last) / 1000, 10);
+  st.last = now;
+  const t = now / 1000;
+  const d = new Date(now + TH_OFFSET_H * 3600_000);
+  const hour = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+  if (dayKey() !== solarDay) { solarDay = dayKey(); delete st.tot['PV-01.today']; delete st.tot['PV-02.today']; }
+
+  // ---------- Solar ----------
+  const sun = hour > 6 && hour < 18 ? Math.pow(Math.sin((Math.PI * (hour - 6)) / 12), 1.2) : 0;
+  const cloud = 0.88 + 0.1 * Math.sin(t / 41) + noise(0.02);
+  const pv1 = Math.max(0, 250 * 0.86 * sun * cloud);
+  const pv2 = Math.max(0, 150 * 0.86 * sun * (cloud + noise(0.02)));
+
+  // ---------- ไฟฟ้า ----------
+  const dayBump = hour > 8 && hour < 17 ? 1 : 0;
+  const furnace = 430 + 45 * Math.sin(t / 620) + noise(6);
+  const utility = 150 + 18 * Math.sin(t / 310 + 1) + noise(3);
+  const packing = 70 + 55 * dayBump + 10 * Math.sin(t / 200) + noise(3);
+  const loadKw = (furnace + utility + packing) * 1.03;
+  const grid = Math.max(0, loadKw - pv1 - pv2);
+
+  const elec = (id: string, kw: number, pf: number): MeterReading => {
+    const v = 400 + noise(2.5);
+    return {
+      id, utility: 'electric', name: DEVICES.find((x) => x.id === id)!.name, online: true,
+      v: { kw, kwh: integ(id, 'kwh', kw, dt), v, a: (kw * 1000) / (Math.sqrt(3) * v * pf), pf, hz: 50 + noise(0.04) },
+    };
+  };
+
+  // ---------- น้ำ ----------
+  const wProc = 22 + 3 * Math.sin(t / 400) + noise(0.6);
+  const wCool = 9 + 1.2 * Math.sin(t / 700 + 2) + noise(0.3);
+  const wIn = wProc + wCool + 6 + noise(0.8);
+  const level = 62 + 24 * Math.sin(t / 900) + noise(0.3);
+
+  // ---------- ไอน้ำ ----------
+  const steam = Math.max(0.5, 5.2 + 1.3 * Math.sin(t / 500) + noise(0.12)); // t/h
+  const press = 9 + 0.6 * Math.sin(t / 130) + noise(0.08); // bar
+  const temp = 179.9 + (press - 9) * 4 + noise(0.3);
+  const feed = steam * 1.05 + noise(0.05); // m³/h (รวม blowdown ~5%)
+  const ratio = 13.4 + noise(0.35); // kg ไอน้ำ / L น้ำมัน
+  const fuel = (steam * 1000) / ratio; // L/h
+
+  // ---------- ลม ----------
+  const airFlow = 18 + 3.5 * Math.sin(t / 260) + noise(0.5);
+  const airP = 7.0 + 0.25 * Math.sin(t / 95) + noise(0.03);
+  const compKw = airFlow * 6.6 + noise(1.5);
+
+  const out: MeterReading[] = [
+    { ...elec('EM-01', grid, 0.93 + noise(0.01)) },
+    elec('EM-02', furnace, 0.9 + noise(0.01)),
+    elec('EM-03', utility, 0.88 + noise(0.01)),
+    elec('EM-04', packing, 0.95 + noise(0.01)),
+    ...([['PV-01', pv1], ['PV-02', pv2]] as const).map(([id, kw]): MeterReading => ({
+      id, utility: 'solar', name: DEVICES.find((x) => x.id === id)!.name, online: true,
+      v: { kw, kwhToday: integ(id, 'today', kw, dt), kwh: integ(id, 'kwh', kw, dt), v: kw > 1 ? 620 + noise(8) : 0, a: kw > 1 ? (kw * 1000) / 620 : 0 },
+    })),
+    ...([['WM-01', wIn], ['WM-02', wProc], ['WM-03', wCool]] as const).map(([id, fl]): MeterReading => ({
+      id, utility: 'water', name: DEVICES.find((x) => x.id === id)!.name, online: true,
+      v: { flow: fl, total: integ(id, 'total', fl, dt) },
+    })),
+    { id: 'WL-01', utility: 'water', name: 'ถังเก็บน้ำ', online: true, v: { level } },
+    { id: 'SM-01', utility: 'steam', name: 'มิเตอร์ไอน้ำ Header', online: true, v: { flow: steam, total: integ('SM-01', 'total', steam, dt), pressure: press, temp } },
+    { id: 'BW-01', utility: 'steam', name: 'น้ำป้อน Boiler', online: true, v: { flow: feed, total: integ('BW-01', 'total', feed, dt) } },
+    { id: 'FO-01', utility: 'steam', name: 'น้ำมัน Boiler', online: true, v: { flow: fuel, total: integ('FO-01', 'total', fuel, dt) } },
+    { id: 'AM-01', utility: 'air', name: 'มิเตอร์ลม Main Header', online: true, v: { flow: airFlow, total: integ('AM-01', 'total', airFlow * 60, dt), pressure: airP } },
+    { id: 'AC-01', utility: 'air', name: 'Air Compressor (กำลังไฟ)', online: true, v: { kw: compKw } },
+  ];
+  return out;
+}
