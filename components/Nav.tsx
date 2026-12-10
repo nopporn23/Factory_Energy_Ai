@@ -22,6 +22,7 @@ export default function Nav() {
           </Link>
         ))}
         <Link href="/insights" className={path.startsWith('/insights') ? 'on' : ''}><i style={{ background: '#a78bfa' }} />สรุป AI</Link>
+        <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />สถานะอุปกรณ์</Link>
       </nav>
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
         <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}

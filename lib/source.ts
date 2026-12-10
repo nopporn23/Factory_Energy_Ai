@@ -9,14 +9,26 @@ const SOURCE = (process.env.DATA_SOURCE ?? 'mock') === 'modbus' ? 'modbus' : 'mo
 const POLL_MS = Number(process.env.POLL_MS ?? (SOURCE === 'mock' ? 1000 : 2000));
 
 type Listener = (s: Snapshot) => void;
-interface Hub { latest: Snapshot | null; listeners: Set<Listener>; timer: NodeJS.Timeout | null; lastGood: Record<string, MeterReading>; busy: boolean; }
+export interface DeviceStat { okCount: number; failCount: number; lastOk: number | null; lastFail: number | null; lastError: string | null; latencyMs: number | null; }
+interface Hub { latest: Snapshot | null; listeners: Set<Listener>; timer: NodeJS.Timeout | null; lastGood: Record<string, MeterReading>; busy: boolean; stats: Record<string, DeviceStat>; }
 const g = globalThis as unknown as { __hub?: Hub };
-const hub: Hub = (g.__hub ??= { latest: null, listeners: new Set(), timer: null, lastGood: {}, busy: false });
+const hub: Hub = (g.__hub ??= { latest: null, listeners: new Set(), timer: null, lastGood: {}, busy: false, stats: {} });
+
+const stat = (id: string): DeviceStat => (hub.stats[id] ??= { okCount: 0, failCount: 0, lastOk: null, lastFail: null, lastError: null, latencyMs: null });
+function errText(e: unknown): string {
+  const m = String((e as Error)?.message ?? e).toLowerCase();
+  if (m.includes('timeout') || m.includes('timed out')) return 'Timeout (ไม่ตอบสนอง)';
+  if (m.includes('econnrefused')) return 'ปฏิเสธการเชื่อมต่อ (พอร์ต/Gateway ปิด)';
+  if (m.includes('ehostunreach') || m.includes('enetunreach') || m.includes('enotfound') || m.includes('eai_again')) return 'ติดต่อ host ไม่ได้ (เครือข่าย/VPN)';
+  if (m.includes('exception')) return 'Modbus exception (address/unit ID ไม่ถูกต้อง)';
+  return 'ข้อผิดพลาดการสื่อสาร';
+}
 
 async function readModbus(): Promise<MeterReading[]> {
   return Promise.all(
     DEVICES.map(async (d): Promise<MeterReading> => {
       const c = new ModbusTcp(d.host, d.port, d.unit);
+      const t0 = Date.now();
       try {
         await c.connect();
         const v: Record<string, number> = {};
@@ -26,8 +38,10 @@ async function readModbus(): Promise<MeterReading[]> {
         }
         const r: MeterReading = { id: d.id, utility: d.utility, name: d.name, online: true, v };
         hub.lastGood[d.id] = r;
+        const st = stat(d.id); st.okCount++; st.lastOk = Date.now(); st.latencyMs = Date.now() - t0;
         return r;
-      } catch {
+      } catch (e) {
+        const st = stat(d.id); st.failCount++; st.lastFail = Date.now(); st.lastError = errText(e); st.latencyMs = null;
         const last = hub.lastGood[d.id];
         return { id: d.id, utility: d.utility, name: d.name, online: false, v: last?.v ?? Object.fromEntries(d.fields.map((x) => [x.key, 0])) };
       } finally {
@@ -42,6 +56,13 @@ async function tick() {
   hub.busy = true;
   try {
     const meters = SOURCE === 'mock' ? mockReadings() : await readModbus();
+    if (SOURCE === 'mock') {
+      for (const m of meters) {
+        const st = stat(m.id); st.okCount++; st.lastOk = Date.now();
+        let h = 0; for (const ch of m.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+        st.latencyMs = 8 + (h % 25) + Math.round(Math.random() * 6);
+      }
+    }
     const kpi = computeKpi(meters);
     hub.latest = { ts: Date.now(), source: SOURCE, meters, kpi, alerts: computeAlerts(meters, kpi) };
     hub.listeners.forEach((l) => l(hub.latest!));
@@ -69,4 +90,30 @@ export function subscribe(l: Listener): () => void {
   hub.listeners.add(l);
   if (hub.latest) l(hub.latest);
   return () => { hub.listeners.delete(l); };
+}
+
+export interface DeviceStatus {
+  id: string; utility: string; name: string; online: boolean;
+  host: string | null; port: number | null; unit: number | null;
+  latencyMs: number | null; lastOk: number | null; lastError: string | null;
+  okCount: number; failCount: number; successPct: number | null; fields: number;
+}
+
+/** สถานะการเชื่อมต่อ Modbus ของอุปกรณ์ทุกตัว (IP ซ่อนไว้ ยกเว้นตั้ง SHOW_DEVICE_IP=true) */
+export async function getDeviceStatus() {
+  const snap = await getSnapshot();
+  const showIp = process.env.SHOW_DEVICE_IP === 'true';
+  const devices: DeviceStatus[] = snap.meters.map((m) => {
+    const d = DEVICES.find((x) => x.id === m.id);
+    const st = hub.stats[m.id] ?? { okCount: 0, failCount: 0, lastOk: null, lastFail: null, lastError: null, latencyMs: null };
+    const tot = st.okCount + st.failCount;
+    return {
+      id: m.id, utility: m.utility, name: m.name, online: m.online,
+      host: showIp && d ? d.host : null, port: showIp && d ? d.port : null, unit: d?.unit ?? null,
+      latencyMs: st.latencyMs, lastOk: st.lastOk, lastError: m.online ? null : st.lastError,
+      okCount: st.okCount, failCount: st.failCount, successPct: tot ? (st.okCount / tot) * 100 : null,
+      fields: d?.fields.length ?? Object.keys(m.v).length,
+    };
+  });
+  return { ts: Date.now(), source: snap.source, pollMs: POLL_MS, devices };
 }
