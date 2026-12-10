@@ -125,3 +125,4 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
   .nav nav a{white-space:nowrap;flex:none;padding:7px 11px}
   .page{padding:14px}
 }
+.mhead b{white-space:nowrap}

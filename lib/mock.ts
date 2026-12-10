@@ -14,7 +14,7 @@ const st: MockState = (g.__mock ??= {
     'EM-01.kwh': 1_284_500, 'EM-02.kwh': 2_104_300, 'EM-03.kwh': 412_800, 'EM-04.kwh': 298_400,
     'EM-05.kwh': 735_200, 'EM-06.kwh': 388_900, 'EM-07.kwh': 842_600, 'EM-08.kwh': 156_300,
     'PV-01.kwh': 184_200, 'PV-02.kwh': 96_700,
-    'WM-01.total': 48_210, 'WM-02.total': 27_950, 'WM-03.total': 8_430,
+    'WM-01.total': 48_210, 'WM-02.total': 27_950, 'WM-03.total': 8_430, 'WM-04.total': 3_120, 'WM-05.total': 2_940, 'WM-06.total': 1_780,
     'SM-01.total': 15_320, 'BW-01.total': 16_040, 'FO-01.total': 1_152_000,
     'AM-01.total': 21_800_000,
   },
@@ -64,7 +64,10 @@ export function mockReadings(): MeterReading[] {
   // ---------- น้ำ ----------
   const wProc = 22 + 3 * Math.sin(t / 400) + noise(0.6);
   const wCool = 9 + 1.2 * Math.sin(t / 700 + 2) + noise(0.3);
-  const wIn = wProc + wCool + 6 + noise(0.8);
+  const wBoiler = 1.6 + 0.5 * Math.sin(t / 500) + noise(0.1); // make-up Boiler
+  const wOffice = 1.5 + 2 * dayBump + noise(0.15);
+  const wClean = 1.2 + 2.5 * dayBump + noise(0.2);
+  const wIn = (wProc + wCool + wBoiler + wOffice + wClean) * 1.04 + noise(0.25); // ส่วนต่าง ~4% (รั่ว/ไม่มีมิเตอร์)
   const level = 62 + 24 * Math.sin(t / 900) + noise(0.3);
 
   // ---------- ไอน้ำ ----------
@@ -108,7 +111,7 @@ export function mockReadings(): MeterReading[] {
       id, utility: 'solar', name: DEVICES.find((x) => x.id === id)!.name, online: true,
       v: { kw, kwhToday: integ(id, 'today', kw, dt), kwh: integ(id, 'kwh', kw, dt), v: kw > 1 ? 620 + noise(8) : 0, a: kw > 1 ? (kw * 1000) / 620 : 0 },
     })),
-    ...([['WM-01', wIn], ['WM-02', wProc], ['WM-03', wCool]] as const).map(([id, fl]): MeterReading => ({
+    ...([['WM-01', wIn], ['WM-02', wProc], ['WM-03', wCool], ['WM-04', wBoiler], ['WM-05', wOffice], ['WM-06', wClean]] as const).map(([id, fl]): MeterReading => ({
       id, utility: 'water', name: DEVICES.find((x) => x.id === id)!.name, online: true,
       v: { flow: fl, total: integ(id, 'total', fl, dt) },
     })),

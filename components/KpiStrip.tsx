@@ -24,7 +24,7 @@ export default function KpiStrip({ utility }: { utility: UtilityId }) {
       { label: 'ผลิตสะสม', value: fmt(v('PV-01', 'kwh') + v('PV-02', 'kwh'), 0), unit: 'kWh' },
     ],
     water: [
-      { label: 'น้ำเข้าโรงงาน', value: fmt(k.waterM3h, 1), unit: 'm³/h' },
+      { label: 'น้ำเข้า (การประปา)', value: fmt(k.waterM3h, 1), unit: 'm³/h' },
       { label: 'น้ำกระบวนการผลิต', value: fmt(v('WM-02', 'flow'), 1), unit: 'm³/h' },
       { label: 'ระดับถังเก็บน้ำ', value: fmt(v('WL-01', 'level'), 0), unit: '%' },
       { label: 'น้ำเข้าสะสม', value: fmt(v('WM-01', 'total'), 0), unit: 'm³' },

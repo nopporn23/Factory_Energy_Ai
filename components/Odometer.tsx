@@ -1,13 +1,14 @@
 'use client';
-/** เลขมิเตอร์สะสมแบบหน้าปัดตัวเลข: 7 หลักจำนวนเต็ม + 1 ทศนิยม (หลักทศนิยมพื้นแดง) */
-export default function Odometer({ value, unit = 'kWh' }: { value: number; unit?: string }) {
+/** เลขมิเตอร์สะสมแบบหน้าปัดตัวเลข: หลักทศนิยมพื้นแดง */
+export default function Odometer({ value, unit = 'kWh', digits = 7, dec = 1 }: { value: number; unit?: string; digits?: number; dec?: number }) {
   const v = Math.max(0, value);
-  const int = Math.floor(v).toString().padStart(7, '0').slice(-7);
-  const dec = Math.floor((v - Math.floor(v)) * 10).toString();
+  const scaled = Math.floor(v * 10 ** dec + 1e-6);
+  const str = scaled.toString().padStart(digits + dec, '0').slice(-(digits + dec));
+  const ints = str.slice(0, digits), decs = str.slice(digits);
   return (
-    <div className="odo" aria-label={`${v.toFixed(1)} ${unit}`}>
-      {int.split('').map((d, i) => <span key={i}>{d}</span>)}
-      <span className="dec">{dec}</span>
+    <div className="odo" aria-label={`${v.toFixed(dec)} ${unit}`}>
+      {ints.split('').map((d, i) => <span key={i}>{d}</span>)}
+      {decs.split('').map((d, i) => <span key={'d' + i} className="dec">{d}</span>)}
       <small>{unit}</small>
     </div>
   );

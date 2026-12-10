@@ -67,6 +67,12 @@ export function computeAlerts(m: MeterReading[], kpi: Kpi): Alert[] {
     else if (lv < 30) add('tank', 'warn', 'water', `ระดับน้ำในถังต่ำ ${lv.toFixed(0)}%`);
   }
 
+  if (m.find((x) => x.id === 'WM-01')?.online) {
+    const main = get(m, 'WM-01', 'flow');
+    const subs = ['WM-02', 'WM-03', 'WM-04', 'WM-05', 'WM-06'].reduce((a2, id) => a2 + get(m, id, 'flow'), 0);
+    if (main > 1 && (main - subs) / main > 0.1) add('water-bal', 'warn', 'water', `น้ำเข้าสูงกว่าผลรวมมิเตอร์ย่อย ${(((main - subs) / main) * 100).toFixed(0)}% — ตรวจรั่ว/จุดที่ไม่มีมิเตอร์ (เกณฑ์ตัวอย่าง 10%)`);
+  }
+
   const pf = get(m, 'EM-01', 'pf');
   if (m.find((x) => x.id === 'EM-01')?.online && pf > 0 && pf < 0.85) add('pf', 'warn', 'electric', `Power Factor ต่ำ ${pf.toFixed(2)} (< 0.85)`);
   return a;
