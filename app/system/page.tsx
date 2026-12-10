@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEVICES } from '@/config/devices';
 
 /* ---------- ตัวเลขจากการตั้งค่าจริงของระบบ ---------- */
@@ -55,6 +55,102 @@ const Tbl = ({ head, rows }: { head: string[]; rows: ReactNode[][] }) => (
 const Steps = ({ items }: { items: ReactNode[] }) => <ol className="steps">{items.map((s, i) => <li key={i}>{s}</li>)}</ol>;
 const Warn = ({ children }: { children: ReactNode }) => <div className="note warnbox">⚠ <b>ความปลอดภัย:</b> {children}</div>;
 
+/* ---------- เช็กลิสต์เตรียมโครงการ ---------- */
+const DEADLINE = new Date('2026-12-30T16:30:00+07:00').getTime(); // 30 ธ.ค. 2569 16.30 น. (ประกาศ บพค. ข้อ 11.2/12)
+const CHECKLIST: { id: string; title: string; note?: string; items: { id: string; text: string; tag?: string }[] }[] = [
+  { id: 'scope', title: 'A. ตัดสินใจขอบเขตและผู้รับผิดชอบ', items: [
+    { id: 'a1', text: 'เลือกโจทย์หลัก (เช่น ลดพลังงานต่อตันผลิตภัณฑ์ที่ Boiler/เตาหลอม/Dissolver) และตัวชี้วัดความสำเร็จเป็นตัวเลข' },
+    { id: 'a2', text: 'แต่งตั้งหัวหน้าโครงการ ผู้ประสานงานระบบหลังติดตั้ง (AI Power User) และผู้อนุมัติงบ' },
+    { id: 'a3', text: 'เลือกจุดวัดเฟสแรก (แนะนำ ไฟฟ้า + Solar) และปรับชื่อพื้นที่/มิเตอร์ใน config ให้ตรงโรงงานจริง' },
+  ] },
+  { id: 'data', title: 'B. ข้อมูลที่ต้องรวบรวม', note: 'ใช้ทำ Baseline และตัวเลขในข้อเสนอ — ต้องเป็นข้อมูลจริง ไม่ใช่ข้อมูลจำลองของระบบ', items: [
+    { id: 'b1', text: 'บิลค่าไฟ น้ำประปา น้ำมันเตา ย้อนหลัง 12–24 เดือน (kWh, Peak kW, PF, m³, ลิตร, ค่าใช้จ่ายจริง)' },
+    { id: 'b2', text: 'ยอดผลิตรายวัน/เดือน (ตัน) แยกผลิตภัณฑ์ เพื่อคำนวณ SEC (kWh/ตัน, น้ำมัน L/ตัน, ไอน้ำ t/ตัน)' },
+    { id: 'b3', text: 'แบบ Single-line diagram ของ MDB, P&ID ระบบไอน้ำ/ลมอัด/น้ำ, สเปก Boiler, เตาหลอม, คอมเพรสเซอร์, Inverter Solar' },
+    { id: 'b4', text: 'รายการจุดวัด (Tag list) พร้อมตำแหน่ง ชนิดสัญญาณ และมิเตอร์ที่มีอยู่เดิม' },
+    { id: 'b5', text: 'เกณฑ์ปล่อง CEMS ตามใบอนุญาตจริง และอัตราค่าไฟ/ค่าปรับ PF ปัจจุบัน' },
+    { id: 'b6', text: 'ค่า Emission Factor จากแหล่งทางการ (เช่น อบก./TGO) สำหรับไฟฟ้าและน้ำมันเตา' },
+  ] },
+  { id: 'site', title: 'C. หน้างานและความปลอดภัย', items: [
+    { id: 'c1', text: 'สำรวจหน้างาน: ที่ตั้งตู้ Panel, ไฟ 24 VDC, เส้นทางสาย RS-485/LAN, ระยะสาย, สภาพแวดล้อม (ความร้อน ฝุ่น ความชื้น)', tag: 'ความปลอดภัย' },
+    { id: 'c2', text: 'ติดตั้ง CT/มิเตอร์ใน MDB โดยช่างไฟมีคุณวุฒิ ภายใต้ LOTO + Permit to Work (ห้ามเปิดวงจร CT ขณะมีกระแส)', tag: 'ความปลอดภัย' },
+    { id: 'c3', text: 'วางแผนช่วงหยุดเดินเครื่อง (Shutdown) สำหรับติด flow meter ท่อไอน้ำ/ลมอัด/น้ำมัน — ต้องปลดความดันและระบายก่อน', tag: 'ความปลอดภัย' },
+    { id: 'c4', text: 'ตรวจระดับพื้นที่เสี่ยงติดไฟ/ระเบิด (บริเวณน้ำมันเตา) และเลือกอุปกรณ์ให้เหมาะสม', tag: 'ความปลอดภัย' },
+    { id: 'c5', text: 'ขอใบเสนอราคาอุปกรณ์จริง (มิเตอร์, flow meter, Moxa, Server, UPS) เทียบอย่างน้อย 2–3 ราย' },
+  ] },
+  { id: 'it', title: 'D. เครือข่ายและ IT', items: [
+    { id: 'd1', text: 'วางแผน IP/VLAN แยกเครือข่ายควบคุมจากสำนักงาน; ตั้งรหัสผ่านใหม่ให้ MGate/ioLogik/Switch ทุกตัว' },
+    { id: 'd2', text: 'เตรียม Local server + UPS + แผนสำรองข้อมูล; ตั้ง firewall เปิดเฉพาะ LAN โรงงาน ห้ามเปิดพอร์ต 502 ออกอินเทอร์เน็ต', tag: 'ความปลอดภัย' },
+    { id: 'd3', text: 'ตั้ง ADMIN_TOKEN, อัตราค่าไฟ/EF จริง และช่องทางแจ้งเตือน (LINE/Telegram/Email) บนเซิร์ฟเวอร์' },
+    { id: 'd4', text: 'ตัดสินใจรูปแบบ AI: สรุปจากกฎ / Local LLM (Ollama) / Claude API และเตรียมเครื่อง AI ถ้าใช้ Local' },
+  ] },
+  { id: 'dev', title: 'E. งานพัฒนาซอฟต์แวร์ที่ยังต้องทำ (ณ ตอนนี้ยังไม่มี)', items: [
+    { id: 'e1', text: 'ฐานข้อมูลเก็บค่ามิเตอร์ย้อนหลังจริง (แทนข้อมูลจำลอง) + หน้านำเข้าข้อมูลย้อนหลัง (CSV)' },
+    { id: 'e2', text: 'ระบบล็อกอิน/สิทธิ์ผู้ใช้ + audit log (ตอนนี้ทุกหน้าเปิดสาธารณะ ยกเว้นหน้าตั้งค่า/ถาม AI ที่ใช้ ADMIN_TOKEN)' },
+    { id: 'e3', text: 'โมดูล AI จริง (พยากรณ์โหลด/ไอน้ำ, ตรวจความผิดปกติและประสิทธิภาพ Boiler) พร้อมตัวชี้วัดความแม่นยำ' },
+    { id: 'e4', text: 'หน้า "ผลลัพธ์เทียบ Baseline" (฿ ที่ลดลง, SEC, ระยะคืนทุน) และการส่งออกรายงาน' },
+    { id: 'e5', text: 'ทดสอบ Modbus driver กับอุปกรณ์จริง (ปัจจุบันทดสอบกับ mock server เท่านั้น)' },
+  ] },
+  { id: 'test', title: 'F. ทดสอบและยอมรับระบบ', items: [
+    { id: 'f1', text: 'เทียบค่าที่ระบบอ่านกับหน้าจอมิเตอร์/มิเตอร์การไฟฟ้า/ใบเสร็จ แล้วบันทึกส่วนต่าง (ยอมรับได้กี่ %)' },
+    { id: 'f2', text: 'สอบเทียบ flow meter และเซนเซอร์ตามคู่มือผู้ผลิต' },
+    { id: 'f3', text: 'กำหนดเกณฑ์ UAT ที่วัดผลได้ (ความพร้อมใช้งานระบบ, ความแม่นยำพยากรณ์, ค่าเทียบมิเตอร์) และทดลองรันคู่ขนาน 2–4 สัปดาห์' },
+    { id: 'f4', text: 'คำแนะนำจาก AI ที่เกี่ยวกับ Boiler/เตา/ความดัน ให้เป็นข้อเสนอแนะที่คนอนุมัติเท่านั้น ห้ามข้าม Alarm/Interlock', tag: 'ความปลอดภัย' },
+  ] },
+  { id: 'people', title: 'G. บุคลากร', items: [
+    { id: 'g1', text: 'กำหนดผู้ดูแลระบบหลังติดตั้งและผู้รับแจ้งเตือนแต่ละช่องทาง' },
+    { id: 'g2', text: 'หลักสูตรอบรม (ทฤษฎี + ปฏิบัติ), วิธีวัดผลทักษะ และหลักฐานการอบรม' },
+    { id: 'g3', text: 'คู่มือใช้งาน/ขั้นตอนปฏิบัติเมื่อมีแจ้งเตือนหรืออุปกรณ์ออฟไลน์' },
+  ] },
+  { id: 'grant', title: 'H. ถ้าขอทุน บพค. "AI for Manufacturing" ปีงบ 2569 (ตามประกาศ)', note: 'ข้อมูลจากประกาศที่ได้รับ — ตรวจรายละเอียดกับประกาศฉบับจริงและเว็บ NRIIS ก่อนยื่นเสมอ', items: [
+    { id: 'h1', text: 'ลงทะเบียน/เตรียมบัญชี NRIIS (nriis.go.th) ยื่นแบบฟอร์มข้อเสนอ ไฟล์ Word + PDF ผ่าน NRIIS เท่านั้น', tag: 'กำหนดการ' },
+    { id: 'h2', text: 'ให้ "บริษัทของหัวหน้าโครงการ" กดรับรองข้อเสนอในระบบ NRIIS ภายใน 30 ธ.ค. 2569 เวลา 16.30 น. (ประกาศแนะนำให้ยื่นล่วงหน้า เพราะระบบรองรับผู้เข้าพร้อมกันได้จำกัด)', tag: 'กำหนดการ' },
+    { id: 'h3', text: 'ตรวจขนาดโรงงาน: รายได้เกิน 500 ล้านบาท/ปี = L → รัฐ:เอกชน 50:50 · ไม่เกิน 500 ล้าน → 70:30' },
+    { id: 'h4', text: 'บพค. สนับสนุนไม่เกิน 5 ล้านบาท/โครงการ (เกินต้องชี้แจงความคุ้มค่า) · เอกชนร่วมลงทุน In-cash ไม่น้อยกว่า 50% ของส่วนเอกชน' },
+    { id: 'h5', text: 'ทำ Thailand i4.0 CheckUp (หรือเครื่องมือประเมินของตนเอง) และแนบผลประเมินความพร้อมก่อนใช้ AI ใน NRIIS (ข้อ 6.3, 11.4)' },
+    { id: 'h6', text: 'LOI ลงนามผู้มีอำนาจ ประทับตรา ตั้งชื่อไฟล์ "LOI_ชื่อบริษัท" และเลือกประเภทเอกสารเป็น LOI ใน NRIIS' },
+    { id: 'h7', text: 'งบแยกชัดเจน: ค่าพัฒนา AI (Man-day), In-house In-kind (เงินเดือนตามสัดส่วนเวลา), License ≤ 12 เดือน, Hardware ช่วงพัฒนา (In-kind) — แยกจากระบบดิจิทัลทั่วไป ไม่นับซ้ำ และมีหลักฐานตีมูลค่า' },
+    { id: 'h8', text: 'ไม่ตั้งงบ Hardware/Infrastructure ที่ใช้รันจริงหลังพัฒนา, ค่าบำรุงรักษา (MA), เครื่องจักรในกระบวนการผลิต — ประกาศไม่สนับสนุนและไม่นับ In-kind' },
+    { id: 'h9', text: 'วางกรอบข้อเสนอให้ AI เชื่อมกับกระบวนการผลิตหลักและแสดงการลดต้นทุน/เพิ่มผลิตภาพ พร้อมหลักฐาน เช่น Cost-to-Sales Ratio (ข้อ 5.2, 6.1)' },
+    { id: 'h10', text: 'ข้อมูลฐาน (Baseline) ที่มีอยู่ + ยอมรับให้ บพค. ประเมิน/เก็บข้อมูลฐาน และติดตามผลหลัง Go-live 2 ปี (ข้อ 9.3, งวดที่ 3)' },
+    { id: 'h11', text: 'แผนงาน 12 เดือน, งวดเงิน 30% / 40% (ผ่าน UAT) / 30% (Go-live) และ Man-day ที่แจกแจงได้; ระบุ TRL/SRL, ความเสี่ยง, เส้นทางสู่ผลกระทบ' },
+    { id: 'h12', text: 'ระบุจำนวนโรงงานที่ปรับด้วย AI และจำนวน AI Power User ที่จะส่งมอบ; ทีมงานต้องไม่เกี่ยวข้องกับการกระทำผิดจริยธรรม (ข้อ 8.3)' },
+  ] },
+];
+const CHECK_KEY = 'factoryEnergyChecklist';
+
+function Checklist() {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    try { setDone(JSON.parse(localStorage.getItem(CHECK_KEY) ?? '{}')); } catch { /* ignore */ }
+    setNow(Date.now());
+  }, []);
+  const toggle = (id: string) => setDone((d) => { const n = { ...d, [id]: !d[id] }; try { localStorage.setItem(CHECK_KEY, JSON.stringify(n)); } catch { /* ignore */ } return n; });
+  const all = CHECKLIST.flatMap((g) => g.items); const got = all.filter((i) => done[i.id]).length;
+  const days = now == null ? null : Math.ceil((DEADLINE - now) / 86_400_000);
+  return (
+    <>
+      <div className="grid kpis">
+        <div className="card"><div className="lbl">ความคืบหน้าการเตรียม</div><div className="big">{got}/{all.length}</div><div className="lbl">ติ๊กเองได้ (เก็บในเบราว์เซอร์นี้)</div></div>
+        <div className="card"><div className="lbl">กำหนดยื่น บพค. ผ่าน NRIIS</div><div className="big" style={{ color: days != null && days <= 7 ? 'var(--crit)' : 'var(--warn)' }}>{days == null ? '—' : days < 0 ? 'เลยกำหนด' : `เหลือ ${days} วัน`}</div><div className="lbl">30 ธ.ค. 2569 เวลา 16.30 น.</div></div>
+      </div>
+      {CHECKLIST.map((g) => (
+        <div className="card" key={g.id} style={{ marginTop: 12 }}>
+          <div className="lbl"><b style={{ color: 'var(--tx)', fontSize: 15 }}>{g.title}</b> <span>({g.items.filter((i) => done[i.id]).length}/{g.items.length})</span></div>
+          {g.note && <div className="lbl" style={{ marginTop: 4 }}>{g.note}</div>}
+          {g.items.map((i) => (
+            <label key={i.id} className="chk">
+              <input type="checkbox" checked={!!done[i.id]} onChange={() => toggle(i.id)} />
+              <span style={{ opacity: done[i.id] ? 0.55 : 1, textDecoration: done[i.id] ? 'line-through' : 'none' }}>{i.text}{i.tag && <em className="tagc">{i.tag}</em>}</span>
+            </label>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
 export default function Page() {
   const [on, setOn] = useState<Record<string, boolean>>(Object.fromEntries(PHASES.map((p) => [p.id, p.def])));
   const [labor, setLabor] = useState(20);   // % ค่าติดตั้ง/เดินสาย/Commissioning (สมมติฐาน)
@@ -81,7 +177,7 @@ export default function Page() {
         ⚠ <b>ข้อมูลในหน้านี้เป็นแนวทาง/ข้อเสนอแนะ</b> — รุ่นอุปกรณ์ที่ยกตัวอย่างต้องตรวจสอบ datasheet/คู่มือล่าสุดของผู้ผลิต, ราคาเป็น "การประมาณ" ช่วงกว้างจากประสบการณ์ทั่วไป ไม่ใช่ใบเสนอราคา ต้องขอราคาจริงจากผู้จำหน่าย, ชื่อพื้นที่/จำนวนจุดวัดอ้างอิงจาก config ตัวอย่างของระบบ ต้องปรับให้ตรงโรงงานจริง
       </div>
       <nav className="anchors">
-        {[['arch', 'ภาพรวม'], ['hw', 'อุปกรณ์ & Sensor'], ['wire', 'การต่อสาย'], ['moxa', 'Moxa & Modbus'], ['server', 'Local Server'], ['ai', 'Local AI'], ['cost', 'งบประมาณ'], ['plan', 'ลำดับงาน']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
+        {[['arch', 'ภาพรวม'], ['hw', 'อุปกรณ์ & Sensor'], ['wire', 'การต่อสาย'], ['moxa', 'Moxa & Modbus'], ['server', 'Local Server'], ['ai', 'Local AI'], ['cost', 'งบประมาณ'], ['plan', 'ลำดับงาน'], ['prep', 'เตรียมโครงการ']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
       </nav>
 
       <Warn>งานไฟฟ้า (ติด CT/มิเตอร์ใน MDB), งานท่อไอน้ำ/ลมอัด/น้ำมันเตา (ติดตั้ง flow meter ต้องปลดความดัน/ระบายและทำ LOTO), และงานในพื้นที่เสี่ยงติดไฟ (น้ำมันเตา/ถังเก็บ) ต้องทำโดยช่างที่มีคุณวุฒิภายใต้ Permit to Work · <b>ห้ามเปิดวงจรทุติยภูมิของ CT ขณะมีกระแสไหล</b> (เกิดแรงดันสูงอันตราย ต้องลัดวงจรขั้ว CT ก่อนถอดสาย) · ระบบนี้ <b>อ่านค่าอย่างเดียว ไม่ควบคุม/สั่งงานอุปกรณ์</b> และไม่แทนระบบ Alarm/Interlock ความปลอดภัยของ Boiler/ถังความดัน</Warn>
@@ -247,6 +343,12 @@ export default function Page() {
           <>ตรวจเทียบค่าที่ระบบอ่านกับหน้าจอมิเตอร์/บิลจริง (เช่น kWh กับมิเตอร์การไฟฟ้า) แล้วจึงเชื่อถือตัวเลขค่าใช้จ่าย/คาร์บอน</>,
           <>เปิด Local AI (ถ้าต้องการ) หลังมีข้อมูลจริงสะสมพอ</>,
         ]} />
+      </Sec>
+
+      <Sec id="prep" title="9) สรุป: ถ้าจะทำโครงการ ต้องเตรียมอะไรไว้บ้าง">
+        <div className="note" style={{ marginBottom: 10 }}>เช็กลิสต์รวมทั้งงานติดตั้งระบบ (A–G) และการขอทุน บพค. "AI for Manufacturing" (H) · ติ๊กเพื่อติดตามความคืบหน้าได้ · ยังไม่ครอบคลุมทุกเงื่อนไข ให้ตรวจกับประกาศฉบับจริงและขั้นตอนใน NRIIS อีกครั้ง</div>
+        <Checklist />
+        <Warn>ทุกงานที่เกี่ยวกับไฟฟ้า ท่อไอน้ำ/ลมอัด/น้ำมันเตา ต้องทำโดยผู้มีคุณวุฒิภายใต้ LOTO และ Permit to Work · อย่าอ้างตัวเลขผลประหยัดหรือคาร์บอนในข้อเสนอจากข้อมูลจำลอง — ใช้ข้อมูลจริงที่ตรวจสอบแล้วเท่านั้น</Warn>
       </Sec>
     </div>
   );

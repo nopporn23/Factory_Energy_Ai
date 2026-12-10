@@ -236,3 +236,5 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-siz
 h4.sub{font-size:14px;margin:16px 0 8px;color:var(--tx)}
 ol.steps{margin:0 0 10px 22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6}
 @media (max-width:900px){.anchors{position:static;background:none}ol.steps{margin-left:16px}}
+.tagc{font-style:normal;font-size:11px;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--warn);white-space:nowrap}
+.chk{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:7px 0;line-height:1.55;cursor:pointer}.chk input{flex:0 0 auto;width:18px;height:18px;margin-top:3px}.chk span{flex:1;min-width:0}

@@ -95,3 +95,6 @@ Scope 1 (น้ำมันเตา Boiler) + Scope 2 (ไฟฟ้า Grid) = 
 
 ## Local LLM
 ตั้ง `LLM_BASE_URL` + `LLM_MODEL` (OpenAI-compatible: Ollama / llama.cpp server / vLLM / LM Studio) เพื่อให้สรุป AI และ "ถาม AI" ใช้โมเดลในโรงงาน (ข้อมูลไม่ออกนอก) · ถ้าตั้งทั้ง Local และ `ANTHROPIC_API_KEY` จะใช้ Local ก่อน ล้มเหลวจึงสำรองไป Claude · ทดสอบกับ fake server แล้ว แต่ยังไม่ได้ทดสอบกับ Ollama จริง
+
+### หน้า /system — หัวข้อ 9 เช็กลิสต์เตรียมโครงการ
+เช็กลิสต์ A–H (ติดตั้งระบบ + ขอทุน บพค. AI for Manufacturing 2569) ติ๊กได้ เก็บใน localStorage ของเบราว์เซอร์ พร้อมนับถอยหลังวันยื่น 30 ธ.ค. 2569 16.30 น. เป็นแนวทางเท่านั้น ให้ตรวจกับประกาศฉบับจริงและ NRIIS
