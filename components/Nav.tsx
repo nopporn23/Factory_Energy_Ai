@@ -8,8 +8,8 @@ import ThemeToggle from './ThemeToggle';
 
 const GROUPS: { label: string; color: string; items: [string, string, string?][] }[] = [
   { label: 'วิเคราะห์', color: '#a78bfa', items: [['/insights', 'สรุป AI'], ['/ml', 'AI พยากรณ์ & ตรวจผิดปกติ'], ['/sec', 'SEC พลังงานต่อตัน'], ['/results', 'ผลลัพธ์เทียบ Baseline'], ['/chat', 'ถาม AI']] },
-  { label: 'การเงิน', color: '#34d399', items: [['/cost', 'ค่าใช้จ่าย ฿'], ['/carbon', 'คาร์บอน'], ['/report', 'รายงานผู้บริหาร']] },
-  { label: 'จัดการ', color: '#22d3ee', items: [['/maintenance', 'บำรุงรักษา'], ['/data', 'ข้อมูล · อัปโหลด'], ['/devices', 'อุปกรณ์ Modbus'], ['/settings/notify', 'แจ้งเตือน'], ['/admin', 'ผู้ใช้ & Audit'], ['/system', 'สรุประบบ']] },
+  { label: 'การเงิน', color: '#34d399', items: [['/cost', 'ค่าใช้จ่าย ฿'], ['/carbon', 'คาร์บอน'], ['/payback', 'จุดคุ้มทุนโครงการ'], ['/report', 'รายงานผู้บริหาร']] },
+  { label: 'จัดการ', color: '#22d3ee', items: [['/maintenance', 'บำรุงรักษา'], ['/data', 'ข้อมูล · อัปโหลด'], ['/devices', 'อุปกรณ์ Modbus'], ['/settings/notify', 'แจ้งเตือน'], ['/admin', 'ผู้ใช้ & Audit']] },
 ];
 
 export default function Nav() {
@@ -43,6 +43,7 @@ export default function Nav() {
             {open === g.label && <div className="ddm">{g.items.map(([h, t]) => <Link key={h} href={h} className={path === h ? 'on' : ''}>{t}</Link>)}</div>}
           </div>
         ))}
+        <Link href="/system" className={path === '/system' ? 'on' : ''}><i style={{ background: '#f472b6' }} />สรุประบบ</Link>
       </nav>
       <Link href="/tv" className="tvlink" onClick={() => { void document.documentElement.requestFullscreen?.().catch(() => undefined); }}>▶ TV</Link>
       <ThemeToggle />
