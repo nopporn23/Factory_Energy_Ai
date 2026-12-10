@@ -1,6 +1,8 @@
 'use client';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEVICES } from '@/config/devices';
+import SlideDeck from '@/components/SlideDeck';
+import { buildSlides } from './slides';
 
 /* ---------- ตัวเลขจากการตั้งค่าจริงของระบบ ---------- */
 const cnt = (p: string) => DEVICES.filter((d) => d.id.startsWith(p)).length;
@@ -155,6 +157,7 @@ export default function Page() {
   const [on, setOn] = useState<Record<string, boolean>>(Object.fromEntries(PHASES.map((p) => [p.id, p.def])));
   const [labor, setLabor] = useState(20);   // % ค่าติดตั้ง/เดินสาย/Commissioning (สมมติฐาน)
   const [cont, setCont] = useState(10);     // % สำรองความเสี่ยง
+  const [deck, setDeck] = useState(false);
 
   const calc = useMemo(() => {
     const per = PHASES.map((p) => {
@@ -173,6 +176,8 @@ export default function Page() {
   return (
     <div className="page">
       <h1>สรุประบบ: อุปกรณ์ · การต่อสาย · Modbus/Moxa · Server · AI · งบประมาณ</h1>
+      <button className="btn" style={{ marginBottom: 12 }} onClick={() => setDeck(true)}>▶ นำเสนอแบบสไลด์เต็มจอ (มีเสียงพูดภาษาไทย)</button>
+      {deck && <SlideDeck slides={buildSlides({ ...N, devices: DEVICES.length, fields: TOTAL_FIELDS, totLo: calc.totLo, totHi: calc.totHi })} onClose={() => setDeck(false)} />}
       <div className="note" style={{ marginBottom: 12 }}>
         ⚠ <b>ข้อมูลในหน้านี้เป็นแนวทาง/ข้อเสนอแนะ</b> — รุ่นอุปกรณ์ที่ยกตัวอย่างต้องตรวจสอบ datasheet/คู่มือล่าสุดของผู้ผลิต, ราคาเป็น "การประมาณ" ช่วงกว้างจากประสบการณ์ทั่วไป ไม่ใช่ใบเสนอราคา ต้องขอราคาจริงจากผู้จำหน่าย, ชื่อพื้นที่/จำนวนจุดวัดอ้างอิงจาก config ตัวอย่างของระบบ ต้องปรับให้ตรงโรงงานจริง
       </div>
