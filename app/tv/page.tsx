@@ -1,41 +1,37 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { Suspense, useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useData } from '@/components/DataProvider';
 import Sparkline from '@/components/Sparkline';
+import { useSceneData } from '@/components/useSceneData';
+import { useInsights, StatusChip } from '@/components/AiSummaryCard';
+import { utilityInfo } from '@/lib/utilities';
 import { fmt } from '@/lib/format';
 import { CEMS_LIMITS } from '@/lib/limits';
 import type { CarbonReport } from '@/lib/carbon';
 import type { CostReport } from '@/lib/cost';
 
-const Dashboard = dynamic(() => import('@/components/Dashboard'), { ssr: false });
-const TITLES = ['ภาพรวม 3D', 'พลังงานไฟฟ้า & Solar', 'ไอน้ำ & Boiler', 'น้ำ & ลมอัด', 'ค่าใช้จ่าย & คาร์บอน', 'การแจ้งเตือน & อุปกรณ์'];
+const Scene = dynamic(() => import('@/components/Scene'), { ssr: false, loading: () => <div className="loading">กำลังโหลดแบบจำลอง 3D…</div> });
 
-const Tile = ({ label, value, unit, color, sub, bad }: { label: string; value: string; unit?: string; color?: string; sub?: string; bad?: boolean }) => (
-  <div className="tvtile" style={{ ['--c' as string]: bad ? 'var(--crit)' : color ?? 'var(--tx)' }}>
-    <div className="tvl">{label}</div>
-    <div className="tvv">{value}<small>{unit}</small></div>
+const T = ({ l, v, u, c, bad, sub }: { l: string; v: string; u?: string; c?: string; bad?: boolean; sub?: string }) => (
+  <div className="tvk" style={{ ['--c' as string]: bad ? 'var(--crit)' : c ?? 'var(--tx)' }}>
+    <div className="tvl">{l}</div>
+    <div className="tvv">{v}<small>{u}</small></div>
     {sub && <div className="tvs">{sub}</div>}
   </div>
 );
 
-function TvInner() {
-  const sp = useSearchParams();
-  const interval = Math.min(120, Math.max(5, Number(sp.get('interval')) || 15));
+export default function Page() {
   const { snap, meter, hist, connected } = useData();
-  const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [tick, setTick] = useState(0);
+  const data = useSceneData();
+  const insights = useInsights(30_000);
   const [now, setNow] = useState(new Date());
   const [cost, setCost] = useState<CostReport | null>(null);
   const [carbon, setCarbon] = useState<CarbonReport | null>(null);
   const [devs, setDevs] = useState<{ devices: { id: string; name: string; online: boolean }[] } | null>(null);
-  const N = TITLES.length;
-  const go = useCallback((d: number) => { setSlide((s) => (s + d + N) % N); setTick(0); }, [N]);
+  const [rot, setRot] = useState(0);
 
-  useEffect(() => { const t = setInterval(() => { setNow(new Date()); if (!paused) setTick((x) => x + 1); }, 1000); return () => clearInterval(t); }, [paused]);
-  useEffect(() => { if (tick >= interval) go(1); }, [tick, interval, go]);
+  useEffect(() => { const t = setInterval(() => { setNow(new Date()); setRot((x) => x + 1); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const load = () => {
       void fetch('/api/cost').then((r) => r.json()).then(setCost).catch(() => undefined);
@@ -46,79 +42,83 @@ function TvInner() {
   }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1);
-      else if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p); }
-      else if (e.key.toLowerCase() === 'f') { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }
+      if (e.key.toLowerCase() === 'f') { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [go]);
+  }, []);
 
   const k = snap?.kpi; const v = (id: string, f: string) => meter(id)?.v[f] ?? 0;
   const alerts = snap?.alerts ?? [];
   const off = devs?.devices.filter((d) => !d.online) ?? [];
-  const t = cost?.cats.find((c) => c.key === 'total');
+  const tot = cost?.cats.find((c) => c.key === 'total');
+  const worst = insights?.some((i) => i.status === 'alert') ? 'alert' : insights?.some((i) => i.status === 'watch') ? 'watch' : 'ok';
+  // เวียนแสดงข้อเสนอแนะจาก AI ทีละหมวด (ทุก 10 วินาที)
+  const withSug = (insights ?? []).filter((i) => i.suggestions.length > 0);
+  const cur = withSug.length ? withSug[Math.floor(rot / 10) % withSug.length] : null;
+  const curUi = cur ? utilityInfo(cur.utility) : null;
 
   return (
     <div className="tv">
       <header className="tvbar">
-        <b>Factory Energy</b><span className="tvt">{TITLES[slide]}</span>
-        <span className={`tvdot ${connected ? 'ok' : 'bad'}`} />{snap?.source === 'mock' ? 'ข้อมูลจำลอง' : connected ? 'LIVE · Modbus' : 'ขาดการเชื่อมต่อ'}
+        <b>Factory Energy</b>
+        <span className="tvdot" style={{ background: connected ? 'var(--ok)' : 'var(--crit)' }} />
+        <span>{snap?.source === 'mock' ? 'ข้อมูลจำลอง' : connected ? 'LIVE · Modbus' : 'ขาดการเชื่อมต่อ'}</span>
         {alerts.length > 0 && <span className="tvalert">⚠ {alerts.length} แจ้งเตือน</span>}
         <span className="tvclock">{now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })} {now.toLocaleTimeString('th-TH')}</span>
+        <button className="tvbtn" onClick={() => (document.fullscreenElement ? void document.exitFullscreen() : void document.documentElement.requestFullscreen?.())}>⛶ เต็มจอ</button>
+        <a className="tvbtn" href="/">ออก</a>
       </header>
-      <div className="tvbody">
-        {slide === 0 && <Dashboard />}
-        {slide === 1 && (
-          <div className="tvgrid">
-            <Tile label="โหลดรวมโรงงาน" value={fmt(k?.loadKw, 0)} unit=" kW" color="#fbbf24" />
-            <Tile label="ซื้อจากการไฟฟ้า (Grid)" value={fmt(k?.gridKw, 0)} unit=" kW" color="#fbbf24" />
-            <Tile label="Solar" value={fmt(k?.solarKw, 0)} unit=" kW" color="#fb923c" sub={`สัดส่วน ${fmt(k?.solarSharePct, 1)}%`} />
-            <Tile label="Power Factor (Main)" value={fmt(v('EM-01', 'pf'), 2)} color="#34d399" bad={v('EM-01', 'pf') > 0 && v('EM-01', 'pf') < 0.85} />
-            <div className="tvspark"><div className="tvl">โหลดรวม (ย้อนหลังล่าสุด)</div><Sparkline data={hist['kpi.loadKw'] ?? []} color="#fbbf24" height={140} /></div>
+
+      <div className="tvmain">
+        <aside className="tvcol">
+          <T l="โหลดรวมโรงงาน" v={fmt(k?.loadKw, 0)} u=" kW" c="#fbbf24" sub={`Grid ${fmt(k?.gridKw, 0)} · Solar ${fmt(k?.solarKw, 0)} kW (${fmt(k?.solarSharePct, 1)}%)`} />
+          <div className="tvk" style={{ padding: '6px 10px' }}><Sparkline data={hist['kpi.loadKw'] ?? []} color="#fbbf24" height={46} /></div>
+          <div className="tvk2">
+            <T l="Power Factor" v={fmt(v('EM-01', 'pf'), 2)} c="#34d399" bad={v('EM-01', 'pf') > 0 && v('EM-01', 'pf') < 0.85} />
+            <T l="ไอน้ำ" v={fmt(k?.steamTph, 2)} u=" t/h" c="#e2e8f0" sub={`${fmt(v('SM-01', 'pressure'), 1)} bar`} />
+            <T l="Boiler Eff. (ประมาณ)" v={fmt(k?.boilerEffPct, 1)} u=" %" c="#34d399" />
+            <T l="น้ำเข้าโรงงาน" v={fmt(k?.waterM3h, 1)} u=" m³/h" c="#38bdf8" sub={`ถัง ${fmt(v('WL-01', 'level'), 0)}%`} />
+            <T l="ลมอัด" v={fmt(k?.airFlow, 1)} u=" Nm³/m" c="#34d399" sub={`${fmt(v('AM-01', 'pressure'), 1)} bar`} />
+            <T l="น้ำมันเตา" v={fmt(v('FO-01', 'flow'), 0)} u=" L/h" c="#fb923c" sub={`${fmt(v('FO-01', 'temp'), 0)} °C`} />
           </div>
-        )}
-        {slide === 2 && (
-          <div className="tvgrid">
-            <Tile label="ไอน้ำ" value={fmt(k?.steamTph, 2)} unit=" t/h" color="#e2e8f0" sub={`ความดัน ${fmt(v('SM-01', 'pressure'), 1)} bar`} />
-            <Tile label="Boiler Efficiency (ประมาณ)" value={fmt(k?.boilerEffPct, 1)} unit=" %" color="#34d399" />
-            <Tile label="อุณหภูมิน้ำป้อน" value={fmt(v('BW-01', 'temp'), 1)} unit=" °C" color="#38bdf8" />
-            <Tile label="อุณหภูมิน้ำมันเตา" value={fmt(v('FO-01', 'temp'), 1)} unit=" °C" color="#fb923c" />
-            <Tile label="CEMS NOx" value={fmt(v('CE-01', 'nox'), 0)} unit=" ppm" color="#a78bfa" bad={v('CE-01', 'nox') > CEMS_LIMITS.nox} sub={`เกณฑ์ตัวอย่าง ${CEMS_LIMITS.nox}`} />
-            <Tile label="CEMS SO₂" value={fmt(v('CE-01', 'so2'), 0)} unit=" ppm" color="#a78bfa" bad={v('CE-01', 'so2') > CEMS_LIMITS.so2} sub={`เกณฑ์ตัวอย่าง ${CEMS_LIMITS.so2}`} />
-            <Tile label="CEMS ฝุ่น" value={fmt(v('CE-01', 'dust'), 0)} unit=" mg/Nm³" color="#a78bfa" bad={v('CE-01', 'dust') > CEMS_LIMITS.dust} sub={`เกณฑ์ตัวอย่าง ${CEMS_LIMITS.dust}`} />
-            <Tile label="O₂ ปล่อง" value={fmt(v('CE-01', 'o2'), 1)} unit=" %" color="#a78bfa" />
+        </aside>
+
+        <section className="tvscene"><Scene data={data} selected={null} onSelect={() => undefined} cam={[[44, 20, 46], [2, 4, -3]]} /></section>
+
+        <aside className="tvcol">
+          <div className="tvk tvai">
+            <div className="tvl">สรุปจาก AI <StatusChip s={worst as 'ok' | 'watch' | 'alert'} /></div>
+            {!insights && <div className="skeleton" style={{ height: 120 }} />}
+            {insights?.map((i) => {
+              const ui = utilityInfo(i.utility);
+              return <div key={i.utility} className="tvairow"><i style={{ background: ui?.color }} /><div><b>{ui?.short ?? i.name}</b> <StatusChip s={i.status} /><div className="h">{i.headline.replace(/^(ปกติ|เฝ้าระวัง|ผิดปกติ) — /, '')}</div></div></div>;
+            })}
+            {cur && curUi && (
+              <div className="tvsug" key={cur.utility}>
+                <div className="tvl">ข้อเสนอแนะ · {curUi.short}</div>
+                {cur.suggestions.slice(0, 2).map((s, n) => <div key={n}>• {s}</div>)}
+              </div>
+            )}
           </div>
-        )}
-        {slide === 3 && (
-          <div className="tvgrid">
-            <Tile label="น้ำเข้าโรงงาน" value={fmt(k?.waterM3h, 1)} unit=" m³/h" color="#38bdf8" />
-            <Tile label="ระดับถังน้ำ" value={fmt(v('WL-01', 'level'), 0)} unit=" %" color="#38bdf8" bad={v('WL-01', 'level') > 0 && v('WL-01', 'level') < 20} />
-            <Tile label="ลมอัด" value={fmt(k?.airFlow, 1)} unit=" Nm³/min" color="#34d399" sub={`ความดัน ${fmt(v('AM-01', 'pressure'), 1)} bar`} />
-            <Tile label="Specific Energy ลมอัด" value={fmt(k?.airSpecific, 2)} unit=" kW/(Nm³/min)" color="#34d399" />
+          <div className="tvk">
+            <div className="tvl">การแจ้งเตือน ({alerts.length})</div>
+            {alerts.length === 0 ? <div className="tvok">✔ ทุกระบบปกติ</div> : alerts.slice(0, 4).map((a) => <div key={a.id} className={`alert ${a.level}`} style={{ marginTop: 6 }}>{a.text}</div>)}
+            {off.length > 0 && <div className="alert warn" style={{ marginTop: 6 }}>อุปกรณ์ Offline: {off.map((d) => d.id).join(', ')}</div>}
           </div>
-        )}
-        {slide === 4 && (
-          <div className="tvgrid">
-            <Tile label="ค่าใช้จ่ายเดือนที่แล้ว (ประมาณ)" value={t ? `฿${(t.last / 1e6).toFixed(2)}` : '—'} unit=" ล้าน" color="#34d399" sub={t?.momPct != null ? `${t.momPct >= 0 ? '▲ +' : '▼ '}${t.momPct.toFixed(1)}% เทียบเดือนก่อน` : ''} />
-            <Tile label="เดือนนี้คาดการณ์สิ้นเดือน" value={cost ? `฿${(cost.current.forecast / 1e6).toFixed(2)}` : '—'} unit=" ล้าน" color="#34d399" sub={cost ? `ถึงเมื่อวาน ฿${(cost.current.total / 1e6).toFixed(2)} ล้าน` : ''} />
-            <Tile label="Carbon เดือนที่แล้ว (ประมาณ)" value={carbon ? carbon.last.total.toFixed(1) : '—'} unit="tCO₂e" color="#f97316" sub={carbon ? `Scope 1 ${carbon.last.scope1.toFixed(1)} · Scope 2 ${carbon.last.scope2.toFixed(1)}` : ''} />
-            <Tile label="Carbon คาดการณ์สิ้นเดือน" value={carbon ? carbon.current.forecast.toFixed(1) : '—'} unit="tCO₂e" color="#f97316" />
-            <div className="tvfoot">ข้อมูลย้อนหลังเป็นข้อมูลจำลอง · อัตราค่าพลังงานและ Emission Factor อาจเป็นค่าตัวอย่าง (การประมาณ)</div>
-          </div>
-        )}
-        {slide === 5 && (
-          <div className="tvgrid two">
-            <div className="tvlist"><div className="tvl">การแจ้งเตือน ({alerts.length})</div>
-              {alerts.length === 0 ? <div className="tvok">✔ ทุกระบบปกติ</div> : alerts.map((a) => <div key={a.id} className={`alert ${a.level} tvrow`}>{a.text}</div>)}</div>
-            <div className="tvlist"><div className="tvl">อุปกรณ์ Modbus</div>
-              <div className="tvv" style={{ color: off.length ? 'var(--crit)' : 'var(--ok)' }}>{devs ? `${devs.devices.length - off.length}/${devs.devices.length}` : '—'}<small> ออนไลน์</small></div>
-              {off.map((d) => <div key={d.id} className="alert warn tvrow">{d.id} {d.name} — Offline</div>)}</div>
-          </div>
-        )}
+        </aside>
       </div>
-      <div className="tvprog"><i style={{ width: `${paused ? 100 : (tick / interval) * 100}%`, opacity: paused ? 0.3 : 1 }} /></div>
-      <div className="tvhint">← → เปลี่ยนหน้า · Space {paused ? 'เล่นต่อ' : 'หยุด'} · F เต็มจอ · หน้าละ {interval} วินาที (เปลี่ยนด้วย ?interval=20) · <a href="/" style={{ color: 'inherit' }}>ออกจากโหมด TV</a></div>
+
+      <footer className="tvfoot">
+        <T l="CEMS NOx" v={fmt(v('CE-01', 'nox'), 0)} u=" ppm" c="#a78bfa" bad={v('CE-01', 'nox') > CEMS_LIMITS.nox} />
+        <T l="CEMS SO₂" v={fmt(v('CE-01', 'so2'), 0)} u=" ppm" c="#a78bfa" bad={v('CE-01', 'so2') > CEMS_LIMITS.so2} />
+        <T l="ฝุ่น" v={fmt(v('CE-01', 'dust'), 0)} u=" mg/Nm³" c="#a78bfa" bad={v('CE-01', 'dust') > CEMS_LIMITS.dust} />
+        <T l="O₂ ปล่อง" v={fmt(v('CE-01', 'o2'), 1)} u=" %" c="#a78bfa" />
+        <T l="ค่าใช้จ่ายเดือนที่แล้ว" v={tot ? `฿${(tot.last / 1e6).toFixed(2)}` : '—'} u=" ล้าน" c="#34d399" sub={tot?.momPct != null ? `${tot.momPct >= 0 ? '▲ +' : '▼ '}${tot.momPct.toFixed(1)}% MoM` : undefined} />
+        <T l="คาดการณ์เดือนนี้" v={cost ? `฿${(cost.current.forecast / 1e6).toFixed(2)}` : '—'} u=" ล้าน" c="#34d399" />
+        <T l="Carbon เดือนที่แล้ว" v={carbon ? carbon.last.total.toFixed(0) : '—'} u=" tCO₂e" c="#f97316" />
+        <T l="อุปกรณ์ Modbus" v={devs ? `${devs.devices.length - off.length}/${devs.devices.length}` : '—'} u=" ออนไลน์" c="#38bdf8" bad={off.length > 0} />
+      </footer>
+      <div className="tvhint">ข้อมูลย้อนหลัง/ค่าใช้จ่าย/คาร์บอนเป็นข้อมูลจำลองและอัตราตัวอย่าง (การประมาณ) · กด F เต็มจอ</div>
     </div>
   );
 }
-export default function Page() { return <Suspense><TvInner /></Suspense>; }

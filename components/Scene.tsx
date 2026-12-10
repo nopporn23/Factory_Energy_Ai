@@ -125,14 +125,14 @@ function World({ d, onSelect, sel, target }: { d: SceneData; onSelect: (u: Utili
   );
 }
 
-export default function Scene({ data, selected, onSelect }: { data: SceneData; selected: UtilityId | null; onSelect: (u: UtilityId) => void }) {
+export default function Scene({ data, selected, onSelect, cam }: { data: SceneData; selected: UtilityId | null; onSelect: (u: UtilityId) => void; cam?: [V3, V3] }) {
   const [ready, setReady] = useState(false);
   // ?cam=x,y,z,tx,ty,tz  — ใช้ตั้งมุมกล้องเริ่มต้น (สำหรับทดสอบ/ลิงก์ตรงไปยังจุดที่สนใจ)
   const [pos, target] = useState(() => {
     const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('cam') : null;
     const n = q?.split(',').map(Number);
     if (n && n.length === 6 && n.every((x) => !Number.isNaN(x))) return [n.slice(0, 3) as V3, n.slice(3) as V3] as const;
-    return [[36, 18, 38], [0, 3, -2]] as [V3, V3];
+    return cam ?? ([[36, 18, 38], [0, 3, -2]] as [V3, V3]);
   })[0];
   return (
     <div className={`canvas-wrap ${ready ? 'ready' : ''}`}>
