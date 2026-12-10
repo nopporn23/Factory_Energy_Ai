@@ -300,3 +300,9 @@ ol.steps{margin:0 0 10px 22px;display:flex;flex-direction:column;gap:6px;font-si
 .resrow{display:grid;grid-template-columns:70px 1fr auto;gap:4px 10px;align-items:center;margin-top:8px;font-size:13px}
 .resrow small{grid-column:2/4;color:var(--mut);font-size:11px}
 .resbar{background:rgba(255,255,255,.06);border-radius:6px;height:12px;overflow:hidden}.resbar i{display:block;height:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabb{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:14px}.tabb.on{color:var(--tx);border-color:var(--c);background:rgba(120,150,200,.1)}
+.mlsvg{width:100%;height:auto;margin-top:6px}
+.mtlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-top:12px}
+.mth{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.mth .chip{margin-left:auto;border:1px solid;padding:1px 10px;border-radius:99px;font-size:12px}
+.mtbar{height:10px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:6px}.mtbar i{display:block;height:100%}
