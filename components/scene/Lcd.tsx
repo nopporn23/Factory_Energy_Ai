@@ -19,10 +19,11 @@ export default function Lcd({ d, accent, w = 1.1, h = 0.6875 }: { d: LcdData; ac
     if (name !== d.name) name += '…';
     x.fillText(name, 96, 36);
     x.fillStyle = 'rgba(126,231,255,.25)'; x.fillRect(16, 46, 368, 2);
-    x.fillStyle = '#7ee7ff'; x.font = 'bold 74px monospace'; x.textAlign = 'right'; x.fillText(d.value, 290, 120);
+    const fit = (t: string, px: number, maxW: number) => { let n = px; x.font = `bold ${n}px monospace`; while (x.measureText(t).width > maxW && n > 20) { n -= 2; x.font = `bold ${n}px monospace`; } };
+    x.fillStyle = '#7ee7ff'; fit(d.value, 74, 270); x.textAlign = 'right'; x.fillText(d.value, 290, 120);
     x.fillStyle = '#94a3b8'; x.font = '600 26px sans-serif'; x.textAlign = 'left'; x.fillText(d.unit, 300, 118);
     x.fillStyle = '#94a3b8'; x.font = '600 20px "Noto Sans Thai", sans-serif'; x.fillText(d.subLabel, 16, 160);
-    x.fillStyle = accent; x.font = 'bold 50px monospace'; x.textAlign = 'right'; x.fillText(d.sub, 384, 208);
+    x.fillStyle = accent; fit(d.sub, 50, 340); x.textAlign = 'right'; x.fillText(d.sub, 384, 208);
     if (d.foot) { x.fillStyle = '#64748b'; x.font = '19px monospace'; x.textAlign = 'left'; x.fillText(d.foot, 16, 238); }
     tex.needsUpdate = true;
   }, [d, accent, canvas, tex]);

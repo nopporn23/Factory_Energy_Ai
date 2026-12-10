@@ -37,6 +37,11 @@ const wm = (id: string, name: string, host: string) =>
     f('total', 'ปริมาณสะสม', 'm³', 0, 2),
   ]);
 
+const sm = (id: string, name: string, host: string) =>
+  dev(id, 'steam', name, host, 1, [f('flow', 'อัตราไอน้ำ', 't/h', 2, 0), f('total', 'ไอน้ำสะสม', 't', 1, 2)]);
+const am = (id: string, name: string, host: string) =>
+  dev(id, 'air', name, host, 1, [f('flow', 'อัตราการไหล', 'Nm³/min', 2, 0), f('total', 'ปริมาณสะสม', 'Nm³', 0, 2)]);
+
 export const DEVICES: DeviceDef[] = [
   // ---- ไฟฟ้า (ชื่อพื้นที่/เครื่องจักรเป็นตัวอย่าง ปรับให้ตรงกับมิเตอร์ย่อยจริงของโรงงาน) ----
   em('EM-01', 'Main Incomer (การไฟฟ้า)', '192.168.10.11'),
@@ -65,6 +70,12 @@ export const DEVICES: DeviceDef[] = [
     f('pressure', 'ความดัน', 'bar', 2, 4),
     f('temp', 'อุณหภูมิ', '°C', 1, 6),
   ]),
+  // มิเตอร์ย่อยไอน้ำแต่ละจุดใช้ (ชื่อเป็นตัวอย่าง ปรับให้ตรงของจริง)
+  sm('SM-02', 'Dissolver / Autoclave (ต้มละลาย)', '192.168.10.45'),
+  sm('SM-03', 'ให้ความร้อนถังเก็บ Silicate', '192.168.10.46'),
+  sm('SM-04', 'อุ่นน้ำมันเตา & Steam Tracing', '192.168.10.47'),
+  sm('SM-05', 'Packing & ล้างทำความสะอาด', '192.168.10.48'),
+  sm('SM-06', 'Deaerator (ใช้เอง)', '192.168.10.49'),
   dev('BW-01', 'steam', 'น้ำป้อน Boiler', '192.168.10.42', 1, [
     f('flow', 'อัตราน้ำป้อน', 'm³/h', 2, 0),
     f('total', 'น้ำสะสม', 'm³', 0, 2),
@@ -89,6 +100,12 @@ export const DEVICES: DeviceDef[] = [
     f('total', 'ปริมาณสะสม', 'Nm³', 0, 2),
     f('pressure', 'ความดัน', 'bar', 2, 4),
   ]),
+  // มิเตอร์ย่อยลมอัดแต่ละพื้นที่ (ชื่อเป็นตัวอย่าง ปรับให้ตรงของจริง)
+  am('AM-02', 'Dissolver / กระบวนการผลิต', '192.168.10.53'),
+  am('AM-03', 'Packing Line (นิวเมติก)', '192.168.10.54'),
+  am('AM-04', 'Boiler House (Instrument/Atomizing)', '192.168.10.55'),
+  am('AM-05', 'เตาหลอม & Silicate Tank', '192.168.10.56'),
+  am('AM-06', 'ซ่อมบำรุง & อื่นๆ', '192.168.10.57'),
   dev('AC-01', 'air', 'Air Compressor (กำลังไฟ)', '192.168.10.52', 1, [f('kw', 'กำลังไฟฟ้า', 'kW', 1, 0)]),
 ];
 

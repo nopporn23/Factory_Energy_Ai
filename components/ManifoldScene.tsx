@@ -8,8 +8,9 @@ import { Box, Cyl, Flow, type V3 } from './scene/parts';
 import Lcd from './scene/Lcd';
 
 export interface WaterMeter { id: string; name: string; flow: number; total: number }
+export interface ManifoldStyle { accent: string; mainAccent: string; pipe: string; body: string; particle: string; flowUnit: string; flowDec: number; totalUnit: string; totalDec: number }
 
-const BLUE = '#38bdf8', CYAN = '#22d3ee', ROW = 4.6;
+const ROW = 4.6;
 const f1 = (v: number, d = 1) => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 function Valve({ p }: { p: V3 }) {
@@ -23,8 +24,8 @@ function Valve({ p }: { p: V3 }) {
 }
 
 /* สถานีมิเตอร์: ท่อลงจาก header → ตัววัดการไหล (flow sensor) → วาล์ว + ป้าย LCD */
-function Station({ m, main, selected, onSelect, rate }: { m: WaterMeter; main?: boolean; selected: boolean; onSelect: (id: string) => void; rate: number }) {
-  const accent = main ? CYAN : BLUE;
+function Station({ m, main, selected, onSelect, rate, st }: { m: WaterMeter; main?: boolean; selected: boolean; onSelect: (id: string) => void; rate: number; st: ManifoldStyle }) {
+  const accent = main ? st.mainAccent : st.accent;
   const pr = main ? 0.2 : 0.13;
   return (
     <group
@@ -33,17 +34,17 @@ function Station({ m, main, selected, onSelect, rate }: { m: WaterMeter; main?: 
       onPointerOut={() => { document.body.style.cursor = ''; }}
     >
       <Box p={[0, 0.05, 0]} s={[1.5, 0.1, 1.1]} c="#1f2937" />
-      <Cyl p={[0, 1.7, 0]} rad={pr} h={3.2} c="#7aa6c7" m={0.85} ro={0.25} />
+      <Cyl p={[0, 1.7, 0]} rad={pr} h={3.2} c={st.pipe} m={0.85} ro={0.25} />
       {/* ตัววัดการไหล */}
-      <Cyl p={[0, 1.0, 0]} rad={pr + 0.16} h={0.55} c="#1d6fb8" m={0.5} ro={0.35} />
+      <Cyl p={[0, 1.0, 0]} rad={pr + 0.16} h={0.55} c={st.body} m={0.5} ro={0.35} />
       {[0.7, 1.3].map((y) => <Cyl key={y} p={[0, y, 0]} rad={pr + 0.1} h={0.07} c="#cbd5e1" m={0.8} ro={0.25} />)}
       <Box p={[pr + 0.28, 1.0, 0]} s={[0.22, 0.3, 0.3]} c="#0b1220" m={0.4} />
       <Valve p={[0, 0.3, 0]} />
       {/* ป้าย LCD */}
       {[-0.65, 0.65].map((x) => <Box key={x} p={[x, 0.8, 0.5]} s={[0.07, 1.6, 0.07]} c="#475569" m={0.5} />)}
       <Box p={[0, 1.95, 0.5]} s={[1.4, 1.0, 0.07]} c="#0b1220" m={0.5} />
-      <group position={[0, 1.95, 0.55]}><Lcd d={{ id: m.id, name: m.name, value: f1(m.flow, 2), unit: 'm³/h', subLabel: 'สะสม m³', sub: f1(m.total, 1) }} accent={accent} w={1.28} h={0.8} /></group>
-      <Flow points={[[0, 3.25, 0], [0, 1.7, 0], [0, 0.3, 0]]} color={accent} rate={rate} n={main ? 10 : 7} pipe={0.02} size={main ? 0.1 : 0.07} />
+      <group position={[0, 1.95, 0.55]}><Lcd d={{ id: m.id, name: m.name, value: f1(m.flow, st.flowDec), unit: st.flowUnit, subLabel: `สะสม ${st.totalUnit}`, sub: f1(m.total, st.totalDec) }} accent={accent} w={1.28} h={0.8} /></group>
+      <Flow points={[[0, 3.25, 0], [0, 1.7, 0], [0, 0.3, 0]]} color={st.particle} rate={rate} n={main ? 10 : 7} pipe={0.02} size={main ? 0.1 : 0.07} />
       {selected && <Box p={[0, 1.7, 0.2]} s={[1.7, 3.5, 1.4]} c={accent} e={accent} ei={1} o={0.12} shadow={false} />}
     </group>
   );
@@ -67,7 +68,7 @@ function Rig({ cols, span, depth }: { cols: number; span: number; depth: number 
   return null;
 }
 
-function Room({ meters, selected, onSelect, cols }: { meters: WaterMeter[]; selected: string | null; onSelect: (id: string) => void; cols: number }) {
+function Room({ meters, selected, onSelect, cols, st }: { meters: WaterMeter[]; selected: string | null; onSelect: (id: string) => void; cols: number; st: ManifoldStyle }) {
   const gap = 0.35;
   const W = (i: number) => (i === 0 ? 2.0 : 1.7);
   const rows: number[][] = [];
@@ -111,23 +112,23 @@ function Room({ meters, selected, onSelect, cols }: { meters: WaterMeter[]; sele
         const pts: V3[] = [[mx - 4.5, 0.3, 0], [mx - 2.2, 0.3, 0], [mx, 0.3, 0]];
         return (
           <group>
-            <Cyl p={[mx - 2.25, 0.3, 0]} rad={0.2} h={4.5} rot={[0, 0, Math.PI / 2]} c="#7aa6c7" m={0.85} ro={0.25} />
-            <Flow points={pts} color={CYAN} rate={rateOf(meters[0]?.flow ?? 0)} n={10} pipe={0.02} size={0.1} />
+            <Cyl p={[mx - 2.25, 0.3, 0]} rad={0.2} h={4.5} rot={[0, 0, Math.PI / 2]} c={st.pipe} m={0.85} ro={0.25} />
+            <Flow points={pts} color={st.particle} rate={rateOf(meters[0]?.flow ?? 0)} n={10} pipe={0.02} size={0.1} />
           </group>
         );
       })()}
       {/* header */}
       {headers.map((h, i) => (
         <group key={i}>
-          <Cyl p={[(h.a + h.b) / 2, 3.3, h.z]} rad={0.17} h={h.b - h.a + 0.5} rot={[0, 0, Math.PI / 2]} c="#5b8db5" m={0.85} ro={0.25} />
-          <Flow points={[[h.a - 0.2, 3.3, h.z], [(h.a + h.b) / 2, 3.3, h.z], [h.b + 0.2, 3.3, h.z]]} color={BLUE} rate={rateOf(meters[0]?.flow ?? 0) * 0.8} n={14} pipe={0.02} size={0.08} />
+          <Cyl p={[(h.a + h.b) / 2, 3.3, h.z]} rad={0.17} h={h.b - h.a + 0.5} rot={[0, 0, Math.PI / 2]} c={st.pipe} m={0.85} ro={0.25} />
+          <Flow points={[[h.a - 0.2, 3.3, h.z], [(h.a + h.b) / 2, 3.3, h.z], [h.b + 0.2, 3.3, h.z]]} color={st.particle} rate={rateOf(meters[0]?.flow ?? 0) * 0.8} n={14} pipe={0.02} size={0.08} />
         </group>
       ))}
-      {rows.length > 1 && <Cyl p={[x1r0 + 0.25, 3.3, -ROW / 2]} rad={0.17} h={ROW} rot={[Math.PI / 2, 0, 0]} c="#5b8db5" m={0.85} ro={0.25} />}
+      {rows.length > 1 && <Cyl p={[x1r0 + 0.25, 3.3, -ROW / 2]} rad={0.17} h={ROW} rot={[Math.PI / 2, 0, 0]} c={st.pipe} m={0.85} ro={0.25} />}
 
       {meters.map((m, i) => (
         <group key={m.id} position={[pos[i][0], 0, pos[i][1]]}>
-          <Station m={m} main={i === 0} selected={selected === m.id} onSelect={onSelect} rate={i === 0 ? rateOf(m.flow) : rateOf(m.flow) * 1.2} />
+          <Station m={m} main={i === 0} selected={selected === m.id} onSelect={onSelect} rate={i === 0 ? rateOf(m.flow) : rateOf(m.flow) * 1.2} st={st} />
         </group>
       ))}
       <OrbitControls makeDefault enablePan={false} enableZoom={false} enableDamping minAzimuthAngle={-0.7} maxAzimuthAngle={0.7} minPolarAngle={0.9} maxPolarAngle={1.65} />
@@ -143,7 +144,7 @@ function TouchFix() {
   return null;
 }
 
-export default function WaterScene({ meters, selected, onSelect }: { meters: WaterMeter[]; selected: string | null; onSelect: (id: string) => void }) {
+export default function ManifoldScene({ meters, selected, onSelect, style }: { meters: WaterMeter[]; selected: string | null; onSelect: (id: string) => void; style: ManifoldStyle }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [cols, setCols] = useState(6);
   useEffect(() => {
@@ -155,7 +156,7 @@ export default function WaterScene({ meters, selected, onSelect }: { meters: Wat
   return (
     <div ref={wrap} className="mdb-wrap">
       <Canvas dpr={[1, 2]} camera={{ fov: 35, position: [0, 3, 12] }} gl={{ antialias: true }}>
-        <Room meters={stable} selected={selected} onSelect={onSelect} cols={cols} />
+        <Room meters={stable} selected={selected} onSelect={onSelect} cols={cols} st={style} />
       </Canvas>
       <div className="mdb-hint">แตะ/คลิกมิเตอร์เพื่อเลือก · ลากซ้าย-ขวาเพื่อหมุนมุมมอง</div>
     </div>

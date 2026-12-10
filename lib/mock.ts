@@ -16,7 +16,8 @@ const st: MockState = (g.__mock ??= {
     'PV-01.kwh': 184_200, 'PV-02.kwh': 96_700,
     'WM-01.total': 48_210, 'WM-02.total': 27_950, 'WM-03.total': 8_430, 'WM-04.total': 3_120, 'WM-05.total': 2_940, 'WM-06.total': 1_780,
     'SM-01.total': 15_320, 'BW-01.total': 16_040, 'FO-01.total': 1_152_000,
-    'AM-01.total': 21_800_000,
+    'AM-01.total': 21_800_000, 'AM-02.total': 6_100_000, 'AM-03.total': 5_300_000, 'AM-04.total': 3_300_000, 'AM-05.total': 4_200_000, 'AM-06.total': 1_000_000,
+    'SM-02.total': 8_400, 'SM-03.total': 2_300, 'SM-04.total': 1_250, 'SM-05.total': 1_500, 'SM-06.total': 1_200,
   },
 });
 
@@ -98,6 +99,14 @@ export function mockReadings(): MeterReading[] {
   const loadKw = feeders * 1.03; // 3% = โหลดอื่นที่ไม่มีมิเตอร์/สูญเสียในสาย
   const grid = Math.max(0, loadKw - pv1 - pv2);
 
+  // มิเตอร์ย่อยไอน้ำ/ลมอัด: สัดส่วนของมิเตอร์หลัก (ผลรวม < 100% → ส่วนต่างคือรั่ว/สูญเสีย/ไม่มีมิเตอร์)
+  const steamShares: [string, string, number][] = [['SM-02', 'Dissolver / Autoclave (ต้มละลาย)', 0.55], ['SM-03', 'ให้ความร้อนถังเก็บ Silicate', 0.15], ['SM-04', 'อุ่นน้ำมันเตา & Steam Tracing', 0.08], ['SM-05', 'Packing & ล้างทำความสะอาด', 0.1], ['SM-06', 'Deaerator (ใช้เอง)', 0.08]];
+  const airShares: [string, string, number][] = [['AM-02', 'Dissolver / กระบวนการผลิต', 0.3], ['AM-03', 'Packing Line (นิวเมติก)', 0.25], ['AM-04', 'Boiler House (Instrument/Atomizing)', 0.15], ['AM-05', 'เตาหลอม & Silicate Tank', 0.2], ['AM-06', 'ซ่อมบำรุง & อื่นๆ', 0.05]];
+  const subMeters: MeterReading[] = [
+    ...steamShares.map(([id, name, sh]): MeterReading => { const fl = Math.max(0, steam * sh * (1 + noise(0.03))); return { id, utility: 'steam', name, online: true, v: { flow: fl, total: integ(id, 'total', fl, dt) } }; }),
+    ...airShares.map(([id, name, sh]): MeterReading => { const fl = Math.max(0, airFlow * sh * (1 + noise(0.03))); return { id, utility: 'air', name, online: true, v: { flow: fl, total: integ(id, 'total', fl * 60, dt) } }; }),
+  ];
+
   const out: MeterReading[] = [
     { ...elec('EM-01', grid, 0.93 + noise(0.01)) },
     elec('EM-02', furnace, 0.9 + noise(0.01)),
@@ -122,6 +131,7 @@ export function mockReadings(): MeterReading[] {
     { id: 'CE-01', utility: 'steam', name: 'CEMS ปล่อง Boiler', online: true, v: cems },
     { id: 'AM-01', utility: 'air', name: 'มิเตอร์ลม Main Header', online: true, v: { flow: airFlow, total: integ('AM-01', 'total', airFlow * 60, dt), pressure: airP } },
     { id: 'AC-01', utility: 'air', name: 'Air Compressor (กำลังไฟ)', online: true, v: { kw: compKw } },
+    ...subMeters,
   ];
   return out;
 }

@@ -6,12 +6,14 @@ import { useData } from './DataProvider';
 import Sparkline from './Sparkline';
 import KpiStrip from './KpiStrip';
 import ElectricMdb from './ElectricMdb';
-import WaterMeters from './WaterMeters';
+import ManifoldMeters from './ManifoldMeters';
+import { MANIFOLDS, manifoldIds } from '@/lib/manifold';
 
 export default function UtilityDetail({ id }: { id: string }) {
   const { snap, hist } = useData();
   const u = utilityInfo(id)!;
-  const devs = DEVICES.filter((d) => d.utility === id);
+  const mf = MANIFOLDS[u.id];
+  const devs = DEVICES.filter((d) => d.utility === id && !(mf && manifoldIds(mf).includes(d.id)) && !(mf && !mf.showExtras));
   const alerts = snap?.alerts.filter((a) => a.utility === id) ?? [];
   return (
     <div className="page">
@@ -20,7 +22,7 @@ export default function UtilityDetail({ id }: { id: string }) {
       {alerts.map((a) => <div key={a.id} className={`alert ${a.level}`}>{a.text}</div>)}
 
       {id === 'electric' && <ElectricMdb />}
-      {id === 'water' && <WaterMeters />}
+      {mf && <ManifoldMeters utility={u.id} />}
 
       <h2>แนวโน้ม Real-time (ย้อนหลัง ~3 นาที)</h2>
       <div className="grid trends">
@@ -39,9 +41,9 @@ export default function UtilityDetail({ id }: { id: string }) {
         })}
       </div>
 
-      {id !== 'electric' && id !== 'water' && <h2>มิเตอร์ทั้งหมด</h2>}
+      {id !== 'electric' && devs.length > 0 && <h2>{mf ? 'มิเตอร์อื่นๆ ของระบบ' : 'มิเตอร์ทั้งหมด'}</h2>}
       <div className="grid meters">
-        {(id === 'electric' || id === 'water' ? [] : devs).map((d) => {
+        {(id === 'electric' ? [] : devs).map((d) => {
           const m = snap?.meters.find((x) => x.id === d.id);
           return (
             <div key={d.id} className="card">

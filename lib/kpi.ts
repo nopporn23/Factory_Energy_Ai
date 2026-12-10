@@ -1,5 +1,6 @@
 import type { Alert, Kpi, MeterReading } from '@/lib/types';
 import { CEMS_LIMITS } from '@/lib/limits';
+import { MANIFOLDS } from '@/lib/manifold';
 
 // ค่าสมมติสำหรับคำนวณประสิทธิภาพ Boiler (ประมาณการ — ปรับได้ผ่าน env)
 //  Δh = h(ไอน้ำอิ่มตัว ~10 bar abs ≈ 2778 kJ/kg) − h(น้ำป้อน ~80°C ≈ 335 kJ/kg) ≈ 2443 kJ/kg
@@ -67,10 +68,13 @@ export function computeAlerts(m: MeterReading[], kpi: Kpi): Alert[] {
     else if (lv < 30) add('tank', 'warn', 'water', `ระดับน้ำในถังต่ำ ${lv.toFixed(0)}%`);
   }
 
-  if (m.find((x) => x.id === 'WM-01')?.online) {
-    const main = get(m, 'WM-01', 'flow');
-    const subs = ['WM-02', 'WM-03', 'WM-04', 'WM-05', 'WM-06'].reduce((a2, id) => a2 + get(m, id, 'flow'), 0);
-    if (main > 1 && (main - subs) / main > 0.1) add('water-bal', 'warn', 'water', `น้ำเข้าสูงกว่าผลรวมมิเตอร์ย่อย ${(((main - subs) / main) * 100).toFixed(0)}% — ตรวจรั่ว/จุดที่ไม่มีมิเตอร์ (เกณฑ์ตัวอย่าง 10%)`);
+  for (const c of Object.values(MANIFOLDS)) {
+    if (!c || !m.find((x) => x.id === c.main)?.online) continue;
+    const main = get(m, c.main, 'flow');
+    const subs = c.subs.reduce((a2, id) => a2 + get(m, id, 'flow'), 0);
+    if (main > 0.05 && (main - subs) / main > c.threshold) {
+      add(`bal-${c.utility}`, 'warn', c.utility, `${c.label}: มิเตอร์หลักสูงกว่าผลรวมมิเตอร์ย่อย ${(((main - subs) / main) * 100).toFixed(0)}% — ตรวจ${c.lossLabel} (เกณฑ์ตัวอย่าง ${(c.threshold * 100).toFixed(0)}%)`);
+    }
   }
 
   const pf = get(m, 'EM-01', 'pf');
