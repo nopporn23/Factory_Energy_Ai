@@ -6,6 +6,7 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { UtilityId } from '@/lib/types';
 import { Flow, type V3 } from './scene/parts';
 import { CEMS_LIMITS } from '@/lib/limits';
+import Cat from './scene/Cat';
 import { Boiler, C, CoolingTower, Compressor, FuelTank, FurnaceHouse, Hall, PVField, SilicateTanks, Site, Substation, WaterTower } from './scene/buildings';
 
 export interface SceneData {
@@ -94,6 +95,7 @@ function World({ d, onSelect, sel, target }: { d: SceneData; onSelect: (u: Utili
       <WaterTower level={d.level} />
       <CoolingTower frac={cl(d.coolFlow / 12)} />
       <PVField frac={pv2F} />
+      <Cat />
 
       <Flow points={P_GRID} color={C.elec} rate={gridF} n={20} />
       <Flow points={P_FURN} color={C.elec} rate={furnF} n={12} />

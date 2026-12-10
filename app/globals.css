@@ -344,3 +344,9 @@ html[data-theme=light] .dash .btn.ghost,html[data-theme=light] .dash code{color:
 .installbtn{position:fixed;left:12px;bottom:12px;z-index:90;all:unset;cursor:pointer;background:#7c5cf0;color:#fff;border-radius:99px;padding:9px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.35);position:fixed;left:12px;bottom:12px}
 
 @media print{.nav,.noprint,.tvlink{display:none!important}.page{padding:0}}
+
+/* ---- แมวส้ม: ไอคอน z z Z ลอยตอนนอน ---- */
+.catz{display:inline-flex;gap:3px;font:700 16px/1 system-ui;color:#fde68a;text-shadow:0 0 6px #f59e42;pointer-events:none}
+.catz i{font-style:normal;opacity:0;animation:catz 2.4s infinite}
+.catz i:nth-child(2){animation-delay:.6s;font-size:20px}.catz i:nth-child(3){animation-delay:1.2s;font-size:26px}
+@keyframes catz{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
