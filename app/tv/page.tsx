@@ -40,6 +40,14 @@ export default function Page() {
     };
     load(); const t = setInterval(load, 60_000); return () => clearInterval(t);
   }, []);
+  // เข้าโหมด TV แล้วเต็มจอทันที (ถ้าเบราว์เซอร์ไม่อนุญาต จะเข้าเต็มจอเมื่อแตะหน้าจอครั้งแรก)
+  useEffect(() => {
+    const el = document.documentElement;
+    if (!document.fullscreenElement) void el.requestFullscreen?.().catch(() => undefined);
+    const once = () => { if (!document.fullscreenElement) void el.requestFullscreen?.().catch(() => undefined); };
+    window.addEventListener('pointerdown', once, { once: true });
+    return () => { window.removeEventListener('pointerdown', once); if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); };
+  }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === 'f') { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); }

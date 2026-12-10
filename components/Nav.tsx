@@ -29,7 +29,7 @@ export default function Nav() {
         <Link href="/system" className={path === '/system' ? 'on' : ''}><i style={{ background: '#22d3ee' }} />สรุประบบ</Link>
         <Link href="/settings/notify" className={path.startsWith('/settings') ? 'on' : ''}><i style={{ background: '#fb7185' }} />แจ้งเตือน</Link>
       </nav>
-      <Link href="/tv" className="tvlink">▶ TV</Link>
+      <Link href="/tv" className="tvlink" onClick={() => { void document.documentElement.requestFullscreen?.().catch(() => undefined); }}>▶ TV</Link>
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
         <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}
       </div>
