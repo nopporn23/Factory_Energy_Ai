@@ -21,6 +21,7 @@ export default function Nav() {
             <i style={{ background: u.color }} />{u.short}
           </Link>
         ))}
+        <Link href="/insights" className={path.startsWith('/insights') ? 'on' : ''}><i style={{ background: '#a78bfa' }} />สรุป AI</Link>
       </nav>
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
         <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}

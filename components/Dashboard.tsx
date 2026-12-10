@@ -8,6 +8,7 @@ import { fmt } from '@/lib/format';
 import { useData } from './DataProvider';
 import KpiStrip from './KpiStrip';
 import Sparkline from './Sparkline';
+import AiSummaryCard from './AiSummaryCard';
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false, loading: () => <div className="loading">กำลังโหลดแบบจำลอง 3D…</div> });
 
@@ -63,11 +64,11 @@ export default function Dashboard() {
             <KpiStrip utility={su.id} />
             <Link href={`/u/${su.id}`} className="more">ดูรายละเอียดมิเตอร์ทั้งหมด →</Link>
           </div>
-        ) : (
-          <div className="card hint">คลิกป้ายค่าบนโมเดล 3D เพื่อดูรายละเอียดของแต่ละระบบ · ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม</div>
-        )}
+        ) : null}
+        <AiSummaryCard />
         <div className="legend card">
           {UTILITIES.map((u) => <span key={u.id}><i style={{ background: u.color }} />{u.short}</span>)}
+          <div className="lbl" style={{ flexBasis: '100%', margin: 0 }}>คลิกป้ายค่าบนโมเดล 3D เพื่อดูรายละเอียด · ลากเพื่อหมุน · เลื่อนล้อเพื่อซูม</div>
         </div>
       </aside>
     </div>
