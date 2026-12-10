@@ -6,6 +6,7 @@ import { sankeyLayout, type LL, type LN } from './sankeyLayout';
 import { nf } from './util';
 
 export interface SankeyProps { nodes: FlowNode[]; links: FlowLink[]; unit: string; dec?: number; label: string; /** ฐานสำหรับ % (ปกติ = ปริมาณรวมที่ไหลผ่าน) */ total: number }
+const EPS = 1e-9;
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, Math.max(1, n - 1))}…` : s);
 
 function Inner({ w, p }: { w: number; p: SankeyProps }) {

@@ -39,7 +39,7 @@
 .ch-heat-legend .bar{flex:1 1 120px;min-width:100px;height:10px;border-radius:5px;border:1px solid var(--line)}
 .ch-donut{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center}
 .ch-donut .ch-frame{flex:0 0 auto}
-.ch-donut ul{flex:1 1 170px;min-width:0;list-style:none;margin:0;padding:0;font-size:12px}
+.ch-donut ul{flex:1 1 230px;min-width:0;list-style:none;margin:0;padding:0;font-size:12px}
 .ch-donut li{display:grid;grid-template-columns:10px 1fr auto auto;gap:4px 8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
 .ch-donut li:last-child{border-bottom:0}
 .ch-donut li i{width:10px;height:10px;border-radius:3px}
