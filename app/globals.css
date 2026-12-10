@@ -284,3 +284,19 @@ ol.steps{margin:0 0 10px 22px;display:flex;flex-direction:column;gap:6px;font-si
   .rp section{break-inside:avoid}.rp-kpis{grid-template-columns:repeat(4,1fr)!important}.rp-two{grid-template-columns:1.15fr 1fr!important}
 }
 @media (max-width:760px){.rp-t.wide{min-width:600px}}
+/* ---------- อัปโหลดข้อมูล ---------- */
+.upgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.upc{border-top:3px solid var(--c)}.upt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.upc .cols{margin-top:6px;word-break:break-word}.upc .cols code{font-size:11px}
+.drop{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer;color:var(--mut);transition:.15s}
+.drop:hover,.drop.on{border-color:var(--c);color:var(--tx);background:rgba(120,150,200,.07)}
+.prev{margin-top:10px}.prev .btn{margin-top:8px}
+.btn.sm{padding:4px 10px;font-size:12px}
+.h2{font-size:17px;margin:22px 0 8px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.setgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.secchart{display:flex;align-items:flex-end;gap:6px;height:190px;margin:10px 0 4px}
+.secbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mut);gap:3px;min-width:0}
+.secbar i{display:block;width:100%;border-radius:5px 5px 0 0}.secbar .v{font-size:9px;white-space:nowrap}
+.resrow{display:grid;grid-template-columns:70px 1fr auto;gap:4px 10px;align-items:center;margin-top:8px;font-size:13px}
+.resrow small{grid-column:2/4;color:var(--mut);font-size:11px}
+.resbar{background:rgba(255,255,255,.06);border-radius:6px;height:12px;overflow:hidden}.resbar i{display:block;height:100%}

@@ -2,29 +2,31 @@
 // ⚠ ขณะนี้เป็นข้อมูลจำลอง (deterministic, seed ตามวันที่) — เมื่อใช้งานจริงต้องเก็บค่าจากมิเตอร์ลงฐานข้อมูล
 //   (เช่น Railway Postgres) แล้วแทนที่ฟังก์ชัน dayRecord() ด้วย query ของจริง
 import type { UtilityId } from '@/lib/types';
+import { overrideRecord } from '@/lib/data/store';
 
 export type Gran = 'day' | 'month' | 'year';
 export type Rec = Record<string, number>;
 const TH = 7 * 3600_000;
 const DAY = 86_400_000;
 
+/** 'mock' = ใช้ข้อมูลจำลอง; 'uploaded' ถ้ามีข้อมูลรายวันที่อัปโหลด (บางวันที่ไม่มีข้อมูลจะยังเป็นข้อมูลจำลอง) */
 export const HISTORY_SOURCE = 'mock' as const;
 export const SOLAR_KWP = 400;
 const DELTA_H = 2443, FUEL_KJ = 38000; // ต้องสอดคล้องกับ lib/kpi.ts (ค่าประมาณ)
 
 /* ---------- ตัวช่วยวันที่ (เวลาไทย) ---------- */
 export const thDayIndex = (ms: number) => Math.floor((ms + TH) / DAY);
-const dateOf = (di: number) => new Date(di * DAY); // อ่านด้วย getUTC* = วันที่ตามเวลาไทย
+export const dateOf = (di: number) => new Date(di * DAY); // อ่านด้วย getUTC* = วันที่ตามเวลาไทย
 const monthStart = (y: number, m: number) => Math.floor(Date.UTC(y, m, 1) / DAY);
 export const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const WD = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
 /* ---------- ตัวสุ่มแบบกำหนดค่าได้ ---------- */
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-const seedOf = (u: string, di: number) => { let h = 2166136261; for (const c of u) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ Math.imul(di, 2654435761)) >>> 0; };
+export const seedOf = (u: string, di: number) => { let h = 2166136261; for (const c of u) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ Math.imul(di, 2654435761)) >>> 0; };
 
 const REF_DAY = Math.floor(Date.UTC(2026, 11, 1) / DAY);
 const TREND: Record<UtilityId, number> = { electric: 0.04, solar: -0.005, water: 0.02, steam: 0.03, air: 0.05 };
@@ -38,6 +40,8 @@ function solarKwh(di: number) {
 
 /** ค่ารายวันของแต่ละหมวด (ข้อมูลจำลอง) */
 export function dayRecord(u: UtilityId, di: number): Rec {
+  const o = overrideRecord(u, di); // ข้อมูลที่ผู้ใช้อัปโหลดมีสิทธิ์เหนือข้อมูลจำลอง
+  if (o) return o;
   const r = rng(seedOf(u, di)); const d = dateOf(di);
   const dow = d.getUTCDay(), mo = d.getUTCMonth();
   const sun = dow === 0;
