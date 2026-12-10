@@ -1,0 +1,3 @@
+import { carbonReport } from '@/lib/carbon';
+export const dynamic = 'force-dynamic';
+export async function GET() { return Response.json(carbonReport()); }

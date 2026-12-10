@@ -16,6 +16,7 @@
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "next": "^15.5.29",
+    "nodemailer": "^10.6.6",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

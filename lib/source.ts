@@ -3,6 +3,7 @@ import type { MeterReading, Snapshot } from '@/lib/types';
 import { DEVICES } from '@/config/devices';
 import { computeAlerts, computeKpi } from '@/lib/kpi';
 import { mockReadings } from '@/lib/mock';
+import { dispatchAlerts } from '@/lib/notify/dispatch';
 import { decode, ModbusTcp, regCount } from '@/lib/modbus/client';
 
 const SOURCE = (process.env.DATA_SOURCE ?? 'mock') === 'modbus' ? 'modbus' : 'mock';
@@ -66,6 +67,7 @@ async function tick() {
     const kpi = computeKpi(meters);
     hub.latest = { ts: Date.now(), source: SOURCE, meters, kpi, alerts: computeAlerts(meters, kpi) };
     hub.listeners.forEach((l) => l(hub.latest!));
+    void dispatchAlerts(hub.latest.alerts, SOURCE).catch(() => undefined);
   } finally {
     hub.busy = false;
   }

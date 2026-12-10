@@ -22,9 +22,13 @@ export default function Nav() {
           </Link>
         ))}
         <Link href="/insights" className={path.startsWith('/insights') ? 'on' : ''}><i style={{ background: '#a78bfa' }} />สรุป AI</Link>
+        <Link href="/carbon" className={path === '/carbon' ? 'on' : ''}><i style={{ background: '#f97316' }} />คาร์บอน</Link>
         <Link href="/cost" className={path === '/cost' ? 'on' : ''}><i style={{ background: '#34d399' }} />ค่าใช้จ่าย ฿</Link>
-        <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />สถานะอุปกรณ์</Link>
+        <Link href="/chat" className={path === '/chat' ? 'on' : ''}><i style={{ background: '#c084fc' }} />ถาม AI</Link>
+        <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />อุปกรณ์</Link>
+        <Link href="/settings/notify" className={path.startsWith('/settings') ? 'on' : ''}><i style={{ background: '#fb7185' }} />แจ้งเตือน</Link>
       </nav>
+      <Link href="/tv" className="tvlink">▶ TV</Link>
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
         <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}
       </div>
