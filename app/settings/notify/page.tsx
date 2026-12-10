@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { TokenBar, useAdminToken } from '@/components/AdminToken';
+import { TokenBar } from '@/components/AdminToken';
+import { useAuth } from '@/components/useAuth';
+import PushCard from '@/components/PushCard';
 
 type Ch = 'line' | 'telegram' | 'email';
 interface S { enabled: Record<Ch, boolean>; recipients: Record<Ch, string>; minLevel: 'warn' | 'crit'; cooldownMin: number; notifyRecovery: boolean }
@@ -11,22 +13,22 @@ const INFO: Record<Ch, { name: string; env: string; to: string; ph: string; help
 };
 
 export default function Page() {
-  const [token, setToken] = useAdminToken();
+  const auth = useAuth(); const { token, setToken } = auth; const ok = auth.can('admin');
   const [s, setS] = useState<S | null>(null);
   const [cfg, setCfg] = useState<Record<Ch, boolean> | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [tests, setTests] = useState<Partial<Record<Ch, string>>>({});
-  const H = useCallback(() => ({ 'content-type': 'application/json', 'x-admin-token': token }), [token]);
+  const H = useCallback(() => ({ 'content-type': 'application/json', ...(token ? { 'x-admin-token': token } : {}) }), [token]);
 
   useEffect(() => {
-    if (!token) { setS(null); return; }
-    void fetch('/api/notify', { headers: { 'x-admin-token': token } }).then(async (r) => {
+    if (!ok) { setS(null); return; }
+    void fetch('/api/notify', { headers: H() }).then(async (r) => {
       const j = await r.json();
       if (!r.ok) { setErr(j.error); if (r.status === 401) setToken(''); return; }
       setErr(null); setS(j.settings); setCfg(j.configured);
     });
-  }, [token, setToken]);
+  }, [ok, token, setToken, H]);
 
   async function save() {
     if (!s) return;
@@ -50,6 +52,7 @@ export default function Page() {
       <h1>ตั้งค่าการแจ้งเตือน</h1>
       <div className="lbl" style={{ marginBottom: 12 }}>ส่งแจ้งเตือนเมื่อมี Alert ใหม่ / อุปกรณ์ Offline / กลับสู่ปกติ ผ่าน LINE, Telegram และ Email</div>
       <TokenBar token={token} onChange={setToken} error={err} />
+      <PushCard />
       {s && cfg && (
         <>
           {msg && <div className="note" style={{ marginTop: 10 }}>{msg}</div>}

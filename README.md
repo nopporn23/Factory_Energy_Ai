@@ -98,3 +98,28 @@ Scope 1 (น้ำมันเตา Boiler) + Scope 2 (ไฟฟ้า Grid) = 
 
 ### หน้า /system — หัวข้อ 9 เช็กลิสต์เตรียมโครงการ
 เช็กลิสต์ A–H (ติดตั้งระบบ + ขอทุน บพค. AI for Manufacturing 2569) ติ๊กได้ เก็บใน localStorage ของเบราว์เซอร์ พร้อมนับถอยหลังวันยื่น 30 ธ.ค. 2569 16.30 น. เป็นแนวทางเท่านั้น ให้ตรวจกับประกาศฉบับจริงและ NRIIS
+
+## ฟีเจอร์เพิ่มเติม (รอบล่าสุด)
+
+| หน้า | ทำอะไร |
+|---|---|
+| `/data` | อัปโหลด **CSV/Excel (.xlsx)**: ค่ารายวันจากมิเตอร์, ยอดผลิต, บิลรายเดือน, รายการอุปกรณ์ · มีเทมเพลตให้โหลด · เทียบบิลกับมิเตอร์ (Reconciliation) · ตั้ง Baseline/วัน Go-live/เงินลงทุน |
+| `/sec` | SEC = kWh/ตัน, L/ตัน, ไอน้ำ/ตัน, ฿/ตัน รายเดือน |
+| `/results` | ผลลัพธ์เทียบ Baseline: ประหยัด ฿ สะสม, คาดการณ์ต่อปี, ระยะคืนทุน |
+| `/ml` | พยากรณ์ 7 วัน (OLS แนวโน้ม + วันในสัปดาห์) พร้อม Backtest MAPE เทียบวิธีง่าย · ตรวจความผิดปกติ (Modified z-score/MAD) |
+| `/maintenance` | รอบ PM ตามชั่วโมงเดินเครื่อง, ปุ่ม "ทำ PM แล้ว", ข้อเสนอแนะจาก ML (Boiler/ลมอัด) |
+| `/report` | รายงานผู้บริหารประจำเดือน (พิมพ์/PDF) + ส่งอัตโนมัติรายเดือนทาง LINE/Telegram/Email/Push |
+| `/login`, `/admin` | ผู้ใช้ 3 ระดับ (viewer/operator/admin), Audit log; เปิดบังคับล็อกอินด้วย `AUTH_REQUIRED=true` |
+| ธีมสว่าง/มืด | ปุ่ม 🌙/☀️ ที่แถบเมนู (หน้า 3D และ `/tv` คงโทนมืด) |
+| PWA + Push | ติดตั้งเป็นแอป, แจ้งเตือนเด้งบนมือถือ (ตั้ง VAPID ใน env แล้วเปิดที่ `/settings/notify`) |
+| Edge → Cloud | `scripts/edge-agent.mjs` ในโรงงาน ส่งค่าขึ้น Railway ผ่าน `/api/ingest` (ตั้ง `DATA_SOURCE=push` + `INGEST_KEY`) |
+
+**ข้อมูลที่อัปโหลด/ผู้ใช้/Audit/สมาชิก Push เก็บใน `DATA_DIR`** — บน Railway ต้องผูก Volume ที่ `DATA_DIR` มิฉะนั้นจะหายเมื่อ redeploy
+
+### ลำดับตั้งค่าเมื่อใช้งานจริง
+1. ตั้ง `ADMIN_TOKEN` (+ `AUTH_REQUIRED=true`) → เข้า `/login` สร้างผู้ดูแลคนแรก → เพิ่มผู้ใช้ที่ `/admin`
+2. ผูก Volume ที่ `DATA_DIR`
+3. อัปโหลดข้อมูลจริงที่ `/data` (ค่าไฟ/น้ำ/น้ำมันย้อนหลัง + ยอดผลิต) แล้วแก้ `RATE_*` / `EF_*` ให้เป็นค่าจริง
+4. Edge→Cloud: บน Railway ตั้ง `DATA_SOURCE=push`, `INGEST_KEY`; ใน Local server รัน `CLOUD_URL=https://… INGEST_KEY=… node scripts/edge-agent.mjs`
+
+> ⚠ โมดูล ML เป็นแบบจำลองสถิติขนาดเล็ก ไม่ใช่ deep learning; ผลลัพธ์/SEC/Baseline เป็นการประมาณ และต้องให้วิศวกรทบทวนก่อนใช้ตัดสินใจหรืออ้างอิงในข้อเสนอขอทุน

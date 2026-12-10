@@ -58,7 +58,7 @@ export interface Alert {
 
 export interface Snapshot {
   ts: number;
-  source: 'mock' | 'modbus';
+  source: 'mock' | 'modbus' | 'push';
   meters: MeterReading[];
   kpi: Kpi;
   alerts: Alert[];

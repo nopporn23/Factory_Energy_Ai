@@ -98,3 +98,17 @@ export function monthlyReport(key?: string, now = Date.now()) {
   };
 }
 export type MonthlyReport = ReturnType<typeof monthlyReport>;
+
+/** ข้อความสรุปรายงานสำหรับส่งทาง LINE/Telegram/Email (ข้อความล้วน) */
+export function reportText(r: MonthlyReport, baseUrl = process.env.PUBLIC_URL ?? ''): string {
+  const tag = r.dataIsMock ? '[ข้อมูลจำลอง] ' : '';
+  const L = [`${tag}📊 รายงานพลังงานประจำเดือน ${r.period.fullName}`, '', r.headline, ''];
+  L.push(`• ค่าพลังงานรวม ${baht(r.cost.cur.total)} (${sgn(r.cost.momPct)} MoM)`);
+  L.push(`• ไฟฟ้า ${f(r.utils[0].value)} kWh · Peak ≈ ${f(r.cost.cur.peakKw)} kW`);
+  L.push(`• Carbon ≈ ${f(r.carbon.cur.total, 1)} tCO₂e (${sgn(r.carbon.momPct)} MoM)`);
+  const watch = r.utils.filter((u) => u.status !== 'ok'); if (watch.length) L.push(`• ⚠ เฝ้าระวัง: ${watch.map((u) => u.name).join(', ')}`);
+  L.push('', 'ประเด็นสำคัญ:'); r.findings.filter((x) => x.level !== 'info').slice(0, 3).forEach((x) => L.push(`- ${x.text}`));
+  if (r.dataIsMock || r.tariffIsSample || r.efIsSample) L.push('', '⚠ ตัวเลขเป็นการประมาณ (ข้อมูลจำลอง/อัตราตัวอย่าง)');
+  if (baseUrl) L.push('', `ดูรายงานเต็ม: ${baseUrl.replace(/\/$/, '')}/report?month=${r.period.key}`);
+  return L.join('\n');
+}

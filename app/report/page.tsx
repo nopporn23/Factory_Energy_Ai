@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { MonthlyReport } from '@/lib/report';
+import { useAuth } from '@/components/useAuth';
 
 const f = (v: number, d = 0) => v.toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
 const baht = (v: number) => (Math.abs(v) >= 1e6 ? `฿${(v / 1e6).toFixed(2)} ล้าน` : `฿${f(v)}`);
@@ -13,7 +14,11 @@ const ST = { ok: 'ปกติ', watch: 'เฝ้าระวัง', alert: '�
 export default function Page() {
   const [r, setR] = useState<MonthlyReport | null>(null);
   const [month, setMonth] = useState('');
+  const auth = useAuth(); const [sch, setSch] = useState<{ enabled: boolean; day: number; hour: number; lastSent: string | null } | null>(null); const [smsg, setSmsg] = useState('');
+  useEffect(() => { const m = new URLSearchParams(window.location.search).get('month'); if (m) setMonth(m); void fetch('/api/report/schedule').then((x) => x.json()).then(setSch); }, []);
   useEffect(() => { setR(null); void fetch(`/api/report${month ? `?month=${month}` : ''}`, { cache: 'no-store' }).then((x) => x.json()).then(setR); }, [month]);
+  const saveSch = async (n: NonNullable<typeof sch>) => { setSch(n); const x = await fetch('/api/report/schedule', { method: 'PUT', headers: { 'content-type': 'application/json', ...auth.headers() }, body: JSON.stringify(n) }); const j = await x.json(); setSmsg(x.ok ? '✔ บันทึกการตั้งเวลาแล้ว' : `✖ ${j.error}`); };
+  const sendNow = async () => { setSmsg('กำลังส่ง…'); const x = await fetch('/api/report/send', { method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers() }, body: JSON.stringify({ month: r?.period.key }) }); const j = await x.json(); setSmsg(x.ok ? `ส่งแล้ว: ${j.results.map((q: { channel: string; ok: boolean; detail: string }) => `${q.channel} ${q.ok ? '✅' : '❌'} ${q.detail}`).join(' · ') || 'ไม่มีช่องทางที่เปิดใช้งาน (ตั้งที่หน้าแจ้งเตือน)'}${j.push ? ` · push ${j.push.sent}` : ''}` : `✖ ${j.error}`); };
   if (!r) return <div className="page"><h1>รายงานผู้บริหารประจำเดือน</h1><div className="skeleton" /></div>;
   const { cost, carbon } = r; const max = Math.max(...cost.months.map((m) => m.total));
   const today = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -25,6 +30,19 @@ export default function Page() {
         <button className="btn" onClick={() => window.print()}>🖨 พิมพ์ / บันทึกเป็น PDF</button>
         <span className="lbl">แนะนำ: ในหน้าต่างพิมพ์เลือก "Save as PDF" · กระดาษ A4 · เปิดตัวเลือก "Background graphics"</span>
       </div>
+
+      {auth.can('admin') && sch && (
+        <div className="card rp-tools" style={{ display: 'block' }}>
+          <div className="lbl"><b style={{ color: 'var(--tx)' }}>ส่งรายงานอัตโนมัติ</b> (ช่องทางตามหน้า <a href="/settings/notify" style={{ textDecoration: 'underline' }}>แจ้งเตือน</a>: LINE / Telegram / Email / Push)</div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+            <label className="row"><input type="checkbox" checked={sch.enabled} onChange={(e) => void saveSch({ ...sch, enabled: e.target.checked })} /> เปิดใช้งาน</label>
+            <label className="row">ทุกวันที่ <input className="inp" type="number" min={1} max={28} value={sch.day} style={{ width: 70, flex: 'none' }} onChange={(e) => setSch({ ...sch, day: Number(e.target.value) })} onBlur={() => void saveSch(sch)} /></label>
+            <label className="row">เวลา <input className="inp" type="number" min={0} max={23} value={sch.hour} style={{ width: 70, flex: 'none' }} onChange={(e) => setSch({ ...sch, hour: Number(e.target.value) })} onBlur={() => void saveSch(sch)} /> น.</label>
+            <button className="btn ghost" onClick={() => void sendNow()}>ส่งรายงานเดือนนี้ที่เลือกตอนนี้</button>
+          </div>
+          <div className="lbl" style={{ marginTop: 6 }}>ส่งรายงานของ "เดือนที่แล้ว" ครั้งเดียวต่อเดือนตามวัน/เวลา (เวลาไทย){sch.lastSent ? ` · ส่งล่าสุด: ${sch.lastSent}` : ''}{smsg ? ` · ${smsg}` : ''}</div>
+        </div>
+      )}
 
       <article className="rp">
         <header className="rp-head">

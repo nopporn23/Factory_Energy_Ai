@@ -2,12 +2,13 @@
 import type { Alert } from '@/lib/types';
 import { getSettings } from './settings';
 import { sendAll } from './send';
+import { sendPush, subCount } from '@/lib/push';
 
 interface State { active: Map<string, { at: number; text: string }>; busy: boolean }
 const g = globalThis as unknown as { __notifyState?: State };
 const st: State = (g.__notifyState ??= { active: new Map(), busy: false });
 
-export async function dispatchAlerts(alerts: Alert[], source: 'mock' | 'modbus'): Promise<void> {
+export async function dispatchAlerts(alerts: Alert[], source: 'mock' | 'modbus' | 'push'): Promise<void> {
   const s = getSettings();
   const now = Date.now();
   const relevant = alerts.filter((a) => s.minLevel === 'warn' || a.level === 'crit');
@@ -21,7 +22,7 @@ export async function dispatchAlerts(alerts: Alert[], source: 'mock' | 'modbus')
   const recovered: string[] = [];
   for (const [id, v] of st.active) if (!ids.has(id)) { recovered.push(v.text); st.active.delete(id); }
 
-  const anyChannel = s.enabled.line || s.enabled.telegram || s.enabled.email;
+  const anyChannel = s.enabled.line || s.enabled.telegram || s.enabled.email || subCount() > 0;
   if (!anyChannel || st.busy || (!toSend.length && !(s.notifyRecovery && recovered.length))) return;
 
   st.busy = true;
@@ -32,5 +33,6 @@ export async function dispatchAlerts(alerts: Alert[], source: 'mock' | 'modbus')
     if (s.notifyRecovery && recovered.length) { lines.push(`${tag}✅ กลับสู่ปกติ (${recovered.length})`); for (const t of recovered) lines.push(`• ${t}`); }
     lines.push('', 'ข้อมูลเพื่อการเฝ้าระวัง ไม่แทนระบบ Alarm/Interlock ความปลอดภัย');
     await sendAll(`${tag}แจ้งเตือนพลังงานโรงงาน`, lines.join('\n'));
+    if (subCount() > 0) await sendPush(`${tag}แจ้งเตือนพลังงานโรงงาน`, lines.slice(0, 4).join('\n'), '/');
   } finally { st.busy = false; }
 }

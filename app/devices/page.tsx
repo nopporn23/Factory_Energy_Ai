@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { UTILITIES } from '@/lib/utilities';
 
 interface Dev { id: string; utility: string; name: string; online: boolean; host: string | null; port: number | null; unit: number | null; latencyMs: number | null; lastOk: number | null; lastError: string | null; okCount: number; failCount: number; successPct: number | null; fields: number }
-interface Res { ts: number; source: 'mock' | 'modbus'; pollMs: number; devices: Dev[] }
+interface Res { ts: number; source: 'mock' | 'modbus' | 'push'; pollMs: number; devices: Dev[] }
 
 const ago = (t: number | null, now: number) => {
   if (!t) return '—';

@@ -48,7 +48,7 @@ export default function Nav() {
       <ThemeToggle />
       {me?.user ? <button className="userchip" onClick={() => void logout()} title="ออกจากระบบ">👤 {me.user} · ออก</button> : <Link href="/login" className="userchip">เข้าสู่ระบบ</Link>}
       <div className={`pill ${live ? 'ok' : 'bad'}`}>
-        <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}
+        <b />{live ? (snap.source === 'mock' ? 'LIVE · ข้อมูลจำลอง' : snap.source === 'push' ? 'LIVE · Edge' : 'LIVE · Modbus') : 'ขาดการเชื่อมต่อ'}
       </div>
     </header>
   );

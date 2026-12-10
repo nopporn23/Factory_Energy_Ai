@@ -25,13 +25,13 @@ export default function Page() {
   const { snap, meter, hist, connected } = useData();
   const data = useSceneData();
   const insights = useInsights(30_000);
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState<Date | null>(null);
   const [cost, setCost] = useState<CostReport | null>(null);
   const [carbon, setCarbon] = useState<CarbonReport | null>(null);
   const [devs, setDevs] = useState<{ devices: { id: string; name: string; online: boolean }[] } | null>(null);
   const [rot, setRot] = useState(0);
 
-  useEffect(() => { const t = setInterval(() => { setNow(new Date()); setRot((x) => x + 1); }, 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { setNow(new Date()); const t = setInterval(() => { setNow(new Date()); setRot((x) => x + 1); }, 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
     const load = () => {
       void fetch('/api/cost').then((r) => r.json()).then(setCost).catch(() => undefined);
@@ -72,7 +72,7 @@ export default function Page() {
         <span className="tvdot" style={{ background: connected ? 'var(--ok)' : 'var(--crit)' }} />
         <span>{snap?.source === 'mock' ? 'ข้อมูลจำลอง' : connected ? 'LIVE · Modbus' : 'ขาดการเชื่อมต่อ'}</span>
         {alerts.length > 0 && <span className="tvalert">⚠ {alerts.length} แจ้งเตือน</span>}
-        <span className="tvclock">{now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })} {now.toLocaleTimeString('th-TH')}</span>
+        <span className="tvclock">{now ? `${now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })} ${now.toLocaleTimeString('th-TH')}` : ''}</span>
         <button className="tvbtn" onClick={() => (document.fullscreenElement ? void document.exitFullscreen() : void document.documentElement.requestFullscreen?.())}>⛶ เต็มจอ</button>
         <a className="tvbtn" href="/">ออก</a>
       </header>

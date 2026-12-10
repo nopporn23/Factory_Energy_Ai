@@ -6,14 +6,17 @@ import { mockReadings } from '@/lib/mock';
 import { dispatchAlerts } from '@/lib/notify/dispatch';
 import { decode, ModbusTcp, regCount } from '@/lib/modbus/client';
 
-const SOURCE = (process.env.DATA_SOURCE ?? 'mock') === 'modbus' ? 'modbus' : 'mock';
+const ds = process.env.DATA_SOURCE ?? 'mock';
+// mock = จำลอง · modbus = อ่านมิเตอร์โดยตรง (ต้องอยู่ในเครือข่ายโรงงาน) · push = รับค่าจากตัวส่ง Edge ในโรงงานผ่าน /api/ingest (ใช้กับ Railway)
+export const SOURCE: 'mock' | 'modbus' | 'push' = ds === 'modbus' ? 'modbus' : ds === 'push' ? 'push' : 'mock';
 const POLL_MS = Number(process.env.POLL_MS ?? (SOURCE === 'mock' ? 1000 : 2000));
+const PUSH_STALE_MS = Number(process.env.PUSH_STALE_MS ?? 30_000);
 
 type Listener = (s: Snapshot) => void;
 export interface DeviceStat { okCount: number; failCount: number; lastOk: number | null; lastFail: number | null; lastError: string | null; latencyMs: number | null; }
-interface Hub { latest: Snapshot | null; listeners: Set<Listener>; timer: NodeJS.Timeout | null; lastGood: Record<string, MeterReading>; busy: boolean; stats: Record<string, DeviceStat>; }
+interface Hub { latest: Snapshot | null; listeners: Set<Listener>; timer: NodeJS.Timeout | null; lastGood: Record<string, MeterReading>; busy: boolean; stats: Record<string, DeviceStat>; pushed: { ts: number; readings: MeterReading[] } | null; }
 const g = globalThis as unknown as { __hub?: Hub };
-const hub: Hub = (g.__hub ??= { latest: null, listeners: new Set(), timer: null, lastGood: {}, busy: false, stats: {} });
+const hub: Hub = (g.__hub ??= { latest: null, listeners: new Set(), timer: null, lastGood: {}, busy: false, stats: {}, pushed: null });
 
 const stat = (id: string): DeviceStat => (hub.stats[id] ??= { okCount: 0, failCount: 0, lastOk: null, lastFail: null, lastError: null, latencyMs: null });
 function errText(e: unknown): string {
@@ -52,11 +55,27 @@ async function readModbus(): Promise<MeterReading[]> {
   );
 }
 
+/** รับค่าจากตัวส่ง Edge (เรียกจาก /api/ingest) */
+export function acceptPushed(readings: MeterReading[]) {
+  hub.pushed = { ts: Date.now(), readings };
+  for (const r of readings) { const st = stat(r.id); st.okCount++; st.lastOk = Date.now(); st.latencyMs = null; hub.lastGood[r.id] = r; }
+}
+function readPushed(): MeterReading[] {
+  const fresh = !!hub.pushed && Date.now() - hub.pushed.ts < PUSH_STALE_MS;
+  return DEVICES.map((d): MeterReading => {
+    const got = fresh ? hub.pushed!.readings.find((x) => x.id === d.id) : undefined;
+    if (got) return { ...got, online: got.online !== false };
+    const st = stat(d.id); if (!fresh) { st.failCount++; st.lastFail = Date.now(); st.lastError = hub.pushed ? 'ไม่ได้รับข้อมูลจาก Edge (ตัวส่งหยุด/เครือข่ายขัดข้อง)' : 'ยังไม่เคยได้รับข้อมูลจาก Edge'; }
+    const last = hub.lastGood[d.id];
+    return { id: d.id, utility: d.utility, name: d.name, online: false, v: last?.v ?? Object.fromEntries(d.fields.map((x) => [x.key, 0])) };
+  });
+}
+
 async function tick() {
   if (hub.busy) return;
   hub.busy = true;
   try {
-    const meters = SOURCE === 'mock' ? mockReadings() : await readModbus();
+    const meters = SOURCE === 'mock' ? mockReadings() : SOURCE === 'push' ? readPushed() : await readModbus();
     if (SOURCE === 'mock') {
       for (const m of meters) {
         const st = stat(m.id); st.okCount++; st.lastOk = Date.now();
