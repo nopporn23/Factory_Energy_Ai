@@ -26,6 +26,7 @@ export default function Nav() {
         <Link href="/cost" className={path === '/cost' ? 'on' : ''}><i style={{ background: '#34d399' }} />ค่าใช้จ่าย ฿</Link>
         <Link href="/chat" className={path === '/chat' ? 'on' : ''}><i style={{ background: '#c084fc' }} />ถาม AI</Link>
         <Link href="/devices" className={path === '/devices' ? 'on' : ''}><i style={{ background: '#94a3b8' }} />อุปกรณ์</Link>
+        <Link href="/system" className={path === '/system' ? 'on' : ''}><i style={{ background: '#22d3ee' }} />สรุประบบ</Link>
         <Link href="/settings/notify" className={path.startsWith('/settings') ? 'on' : ''}><i style={{ background: '#fb7185' }} />แจ้งเตือน</Link>
       </nav>
       <Link href="/tv" className="tvlink">▶ TV</Link>

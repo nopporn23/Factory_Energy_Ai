@@ -44,7 +44,7 @@ export default function Page() {
       <h1>ถาม AI เรื่องพลังงาน</h1>
       <div className="lbl" style={{ marginBottom: 12 }}>ถามสถานะและขอคำแนะนำจากข้อมูลของระบบ (ไฟฟ้า, Solar, น้ำ, ไอน้ำ, ลมอัด, ค่าใช้จ่าย, คาร์บอน, อุปกรณ์)</div>
       <TokenBar token={token} onChange={setToken} error={err} />
-      {token && llm === false && <div className="note" style={{ marginTop: 10 }}>ยังไม่ได้ตั้ง ANTHROPIC_API_KEY บนเซิร์ฟเวอร์ — จะตอบเป็นสรุปจากกฎของระบบ ไม่ใช่ AI</div>}
+      {token && llm === false && <div className="note" style={{ marginTop: 10 }}>ยังไม่ได้ตั้ง LLM (Local: LLM_BASE_URL+LLM_MODEL หรือ Claude: ANTHROPIC_API_KEY) บนเซิร์ฟเวอร์ — จะตอบเป็นสรุปจากกฎของระบบ ไม่ใช่ AI</div>}
       <div className="note" style={{ margin: '10px 0' }}>ข้อมูลที่ส่งให้ AI มีเฉพาะตัวเลขสรุปของโรงงาน · คำตอบเป็น "ข้อเสนอแนะ" ไม่แทนการตรวจหน้างาน · ⚠ ห้ามปิด/ข้าม Alarm หรือ Interlock ความปลอดภัย และงานไอน้ำ/ไฟฟ้า/ลมอัดต้องทำตาม LOTO และ Permit to Work</div>
 
       {token && (

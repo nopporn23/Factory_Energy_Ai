@@ -89,3 +89,9 @@ Scope 1 (น้ำมันเตา Boiler) + Scope 2 (ไฟฟ้า Grid) = 
 
 ## Chat AI (`/chat`)
 ถามสถานะ/ขอคำแนะนำจากข้อมูลในระบบ (Real-time, สรุปรายหมวด, ค่าใช้จ่าย, คาร์บอน, อุปกรณ์) · ต้องมี `ADMIN_TOKEN` · ใช้ Claude เมื่อตั้ง `ANTHROPIC_API_KEY` (ส่งเฉพาะตัวเลขสรุป) ไม่ตั้งจะตอบเป็นสรุปจากกฎ · จำกัด 10 คำถาม/นาที/IP
+
+## สรุประบบ (`/system`)
+หน้าสรุปสำหรับทีมวิศวกรรม/IT: สถาปัตยกรรม, อุปกรณ์และ Sensor ต่อหมวด, การต่อสาย RS-485/4–20 mA/Pulse, การตั้งค่า Moxa (MGate/ioLogik) และการอ่าน Modbus, การติดตั้งบน Local server, Local AI, ประเมินงบ (เลือกเฟส/ปรับ % ได้) — รุ่นอุปกรณ์เป็นตัวอย่างต้องตรวจ datasheet, **ราคาเป็นการประมาณ** ไม่ใช่ใบเสนอราคา
+
+## Local LLM
+ตั้ง `LLM_BASE_URL` + `LLM_MODEL` (OpenAI-compatible: Ollama / llama.cpp server / vLLM / LM Studio) เพื่อให้สรุป AI และ "ถาม AI" ใช้โมเดลในโรงงาน (ข้อมูลไม่ออกนอก) · ถ้าตั้งทั้ง Local และ `ANTHROPIC_API_KEY` จะใช้ Local ก่อน ล้มเหลวจึงสำรองไป Claude · ทดสอบกับ fake server แล้ว แต่ยังไม่ได้ทดสอบกับ Ollama จริง

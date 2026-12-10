@@ -5,9 +5,9 @@ import { computeInsights } from '@/lib/insights';
 import { costReport } from '@/lib/cost';
 import { carbonReport } from '@/lib/carbon';
 
-const KEY = process.env.ANTHROPIC_API_KEY;
-const MODEL = process.env.AI_MODEL ?? 'claude-haiku-5-5';
-export const chatLlmEnabled = !!KEY;
+import { complete, llmEnabled, llmInfo } from '@/lib/llm';
+export const chatLlmEnabled = llmEnabled;
+export const chatLlmInfo = llmInfo;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 export async function buildContext() {
@@ -51,7 +51,7 @@ export interface Msg { role: 'user' | 'assistant'; content: string }
 
 /** คำตอบสำรองเมื่อไม่มี API key: สรุปจากกฎ */
 function fallback(ctx: Awaited<ReturnType<typeof buildContext>>): string {
-  const lines = ['⚠ ยังไม่ได้เปิดใช้ Chat AI (ไม่ได้ตั้ง ANTHROPIC_API_KEY บนเซิร์ฟเวอร์) — แสดงสรุปสถานะจากกฎของระบบแทน:', ''];
+  const lines = ['⚠ ยังไม่ได้เปิดใช้ Chat AI (ไม่ได้ตั้ง LLM_BASE_URL+LLM_MODEL หรือ ANTHROPIC_API_KEY บนเซิร์ฟเวอร์) — แสดงสรุปสถานะจากกฎของระบบแทน:', ''];
   lines.push(`**แหล่งข้อมูล:** ${ctx.แหล่งข้อมูล}`);
   lines.push(`**แจ้งเตือน:** ${ctx.การแจ้งเตือนปัจจุบัน.length ? ctx.การแจ้งเตือนปัจจุบัน.join(' · ') : 'ไม่มี (ทุกระบบปกติ)'}`);
   lines.push(`**อุปกรณ์ออฟไลน์:** ${ctx.อุปกรณ์.ออฟไลน์.length ? ctx.อุปกรณ์.ออฟไลน์.join(', ') : 'ไม่มี'}`, '');
@@ -60,21 +60,10 @@ function fallback(ctx: Awaited<ReturnType<typeof buildContext>>): string {
   return lines.join('\n');
 }
 
-export async function answer(messages: Msg[]): Promise<{ text: string; llm: boolean }> {
+export async function answer(messages: Msg[]): Promise<{ text: string; llm: boolean; provider?: string }> {
   const ctx = await buildContext();
-  if (!KEY) return { text: fallback(ctx), llm: false };
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 40_000);
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 900, system: `${SYSTEM}\n\nข้อมูลระบบ (JSON):\n${JSON.stringify(ctx)}`, messages }),
-    });
-    if (!res.ok) return { text: `เรียก AI ไม่สำเร็จ (HTTP ${res.status}) — ตรวจ ANTHROPIC_API_KEY / AI_MODEL\n\n${fallback(ctx)}`, llm: false };
-    const j = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = j.content?.filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-    return { text: text || 'ไม่ได้รับคำตอบจาก AI', llm: true };
-  } catch {
-    return { text: `เรียก AI ไม่สำเร็จ (Timeout/เครือข่าย)\n\n${fallback(ctx)}`, llm: false };
-  } finally { clearTimeout(t); }
+  if (!llmEnabled) return { text: fallback(ctx), llm: false };
+  const r = await complete(`${SYSTEM}\n\nข้อมูลระบบ (JSON):\n${JSON.stringify(ctx)}`, messages, 900, 40_000);
+  if (r) return { text: r.text, llm: true, provider: r.provider };
+  return { text: `เรียก AI ไม่สำเร็จ (Timeout/เครือข่าย/ตั้งค่าไม่ถูกต้อง) — แสดงสรุปจากกฎแทน\n\n${fallback(ctx)}`, llm: false };
 }

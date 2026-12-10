@@ -223,3 +223,16 @@ code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-siz
 .nav a.tvlink{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mut);white-space:nowrap}.nav a.tvlink:hover{color:var(--tx)}
 .row .inp{flex:none;width:auto}
 @media (min-width:901px){.nav nav a{padding:7px 9px;font-size:13px;gap:6px}.nav nav{gap:0}.nav{gap:14px}}
+.anchors{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;position:sticky;top:56px;z-index:5;background:linear-gradient(var(--bg) 80%,transparent)}
+.anchors::-webkit-scrollbar{display:none}
+.anchors a{white-space:nowrap;padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mut)}
+.anchors a:hover{color:var(--tx);border-color:#a78bfa}
+.warnbox{border-left-color:var(--crit);background:rgba(248,113,113,.07);margin:10px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.fbox{flex:1 1 200px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.fbox b{color:#a78bfa;font-size:14px}.fbox span{color:var(--mut);line-height:1.5}
+.farrow{flex:0 0 100%;text-align:center;color:var(--mut);font-size:12px}
+@media (min-width:1000px){.flow{flex-wrap:nowrap}.farrow{flex:0 0 90px;align-self:center;font-size:11px}}
+h4.sub{font-size:14px;margin:16px 0 8px;color:var(--tx)}
+ol.steps{margin:0 0 10px 22px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6}
+@media (max-width:900px){.anchors{position:static;background:none}ol.steps{margin-left:16px}}

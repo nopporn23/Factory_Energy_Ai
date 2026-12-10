@@ -1,11 +1,11 @@
 import { checkAdmin, clientKey, rateLimit } from '@/lib/auth';
-import { answer, chatLlmEnabled, type Msg } from '@/lib/chat';
+import { answer, chatLlmInfo, type Msg } from '@/lib/chat';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 60;
+export const maxDuration = 150;
 
 export async function GET(req: Request) {
   const a = checkAdmin(req); if (!a.ok) return a.res;
-  return Response.json({ llm: chatLlmEnabled });
+  return Response.json({ llm: chatLlmInfo().enabled, ...chatLlmInfo() });
 }
 export async function POST(req: Request) {
   const a = checkAdmin(req); if (!a.ok) return a.res;
