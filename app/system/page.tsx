@@ -1,4 +1,5 @@
 'use client';
+import ArchDiagram from '@/components/system/ArchDiagram';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEVICES } from '@/config/devices';
 import SlideDeck from '@/components/SlideDeck';
@@ -188,6 +189,7 @@ export default function Page() {
       <Warn>งานไฟฟ้า (ติด CT/มิเตอร์ใน MDB), งานท่อไอน้ำ/ลมอัด/น้ำมันเตา (ติดตั้ง flow meter ต้องปลดความดัน/ระบายและทำ LOTO), และงานในพื้นที่เสี่ยงติดไฟ (น้ำมันเตา/ถังเก็บ) ต้องทำโดยช่างที่มีคุณวุฒิภายใต้ Permit to Work · <b>ห้ามเปิดวงจรทุติยภูมิของ CT ขณะมีกระแสไหล</b> (เกิดแรงดันสูงอันตราย ต้องลัดวงจรขั้ว CT ก่อนถอดสาย) · ระบบนี้ <b>อ่านค่าอย่างเดียว ไม่ควบคุม/สั่งงานอุปกรณ์</b> และไม่แทนระบบ Alarm/Interlock ความปลอดภัยของ Boiler/ถังความดัน</Warn>
 
       <Sec id="arch" title="1) ภาพรวมการทำงาน (Data flow)">
+        <ArchDiagram />
         <div className="flow">
           <div className="fbox"><b>① หน้างาน</b><span>Power meter, Flow meter (น้ำ/ไอน้ำ/น้ำมัน/ลม), PT100, Pressure/Level transmitter, Inverter Solar, CEMS</span></div>
           <div className="farrow">RS-485 / 4–20 mA / Pulse / Modbus TCP</div>
