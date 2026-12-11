@@ -30,7 +30,6 @@ const GROUPS: { title: string; items: Item[] }[] = [
   { title: 'FINANCE · การเงิน', items: [
     { href: '/cost', label: 'ค่าใช้จ่าย ฿', icon: 'coin' },
     { href: '/carbon', label: 'คาร์บอน', icon: 'leaf' },
-    { href: '/payback', label: 'จุดคุ้มทุนโครงการ', icon: 'target' },
     { href: '/results', label: 'ผลเทียบ Baseline', icon: 'trend' },
     { href: '/report', label: 'รายงานผู้บริหาร', icon: 'file' },
   ] },
@@ -42,6 +41,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   { title: 'SYSTEM · ระบบ', items: [
     { href: '/settings/notify', label: 'ตั้งค่าแจ้งเตือน', icon: 'sliders' },
     { href: '/admin', label: 'ผู้ใช้ & Audit', icon: 'users' },
+    { href: '/payback', label: 'จุดคุ้มทุนโครงการ', icon: 'target' },
     { href: '/system', label: 'สรุประบบ', icon: 'info' },
   ] },
 ];
