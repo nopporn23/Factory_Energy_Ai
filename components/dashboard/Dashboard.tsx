@@ -59,7 +59,6 @@ export default function Dashboard() {
 
   return (
     <div className="cc">
-      <KpiRow />
       <div className="cc-main">
         <section className="cc-stage" aria-label="แบบจำลองโรงงาน 3D">
           <Scene data={data} selected={sel} onSelect={(u) => { setSel((p) => (p === u ? null : u)); setSelEquip(null); }} layers={layers} night={night} equip={equip} selEquip={selEquip} onEquip={pick} preset={preset} autoRotate={rot} />
@@ -123,6 +122,7 @@ export default function Dashboard() {
           <AiSummaryCard />
         </aside>
       </div>
+      <KpiRow />
       <nav className="cc-short" aria-label="ทางลัด">
         {[['/ai', 'cpu', 'AI วิเคราะห์พลังงาน'], ['/ml', 'trend', 'คาดการณ์การใช้พลังงาน'], ['/alarms', 'bell', 'แจ้งเตือนอัจฉริยะ'], ['/report', 'file', 'รายงาน KPI'], ['/carbon', 'leaf', 'คาร์บอน (CO₂)']].map(([h, i, t]) => <Link key={h} href={h}><Icon n={i} size={18} />{t}</Link>)}
       </nav>
