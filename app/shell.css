@@ -61,7 +61,7 @@ body{display:block}
 @media (max-width:1180px){.top-title small,.live-d,.clock small{display:none}}
 @media (max-width:1000px){.top-title{display:none}.top-right{gap:6px}.clock{display:none}}
 @media (max-width:900px){
-  .side{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);transform:translateX(-102%);transition:transform .22s;box-shadow:0 0 40px rgba(0,0,0,.6)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);transform:translateX(-102%);transition:transform .22s;box-shadow:0 0 40px rgba(0,0,0,.6);z-index:80;background:#0a1322}
   .side.open{transform:none}.collapsed .side{width:min(290px,86vw)}
   .collapsed .side-name,.collapsed .side-title,.collapsed .side-nav a .lb,.collapsed .side-collapse .lb{display:revert}
   .collapsed .side-name{display:flex}.collapsed .side-head{justify-content:flex-start;padding:14px}.collapsed .side-nav a{justify-content:flex-start;padding:9px 10px}
