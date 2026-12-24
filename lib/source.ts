@@ -2,7 +2,7 @@
 import { processAlarms } from '@/lib/alarms';
 import { recordHourly } from '@/lib/hourly';
 import type { MeterReading, Snapshot } from '@/lib/types';
-import { DEVICES } from '@/config/devices';
+import { customIds, getDevices } from '@/lib/deviceStore';
 import { computeAlerts, computeKpi } from '@/lib/kpi';
 import { mockReadings } from '@/lib/mock';
 import { dispatchAlerts } from '@/lib/notify/dispatch';
@@ -32,7 +32,7 @@ function errText(e: unknown): string {
 
 async function readModbus(): Promise<MeterReading[]> {
   return Promise.all(
-    DEVICES.map(async (d): Promise<MeterReading> => {
+    getDevices().map(async (d): Promise<MeterReading> => {
       const c = new ModbusTcp(d.host, d.port, d.unit);
       const t0 = Date.now();
       try {
@@ -64,7 +64,7 @@ export function acceptPushed(readings: MeterReading[]) {
 }
 function readPushed(): MeterReading[] {
   const fresh = !!hub.pushed && Date.now() - hub.pushed.ts < PUSH_STALE_MS;
-  return DEVICES.map((d): MeterReading => {
+  return getDevices().map((d): MeterReading => {
     const got = fresh ? hub.pushed!.readings.find((x) => x.id === d.id) : undefined;
     if (got) return { ...got, online: got.online !== false };
     const st = stat(d.id); if (!fresh) { st.failCount++; st.lastFail = Date.now(); st.lastError = hub.pushed ? 'ไม่ได้รับข้อมูลจาก Edge (ตัวส่งหยุด/เครือข่ายขัดข้อง)' : 'ยังไม่เคยได้รับข้อมูลจาก Edge'; }
@@ -127,8 +127,9 @@ export interface DeviceStatus {
 export async function getDeviceStatus() {
   const snap = await getSnapshot();
   const showIp = process.env.SHOW_DEVICE_IP === 'true';
+  const defs = getDevices(); const cust = customIds();
   const devices: DeviceStatus[] = snap.meters.map((m) => {
-    const d = DEVICES.find((x) => x.id === m.id);
+    const d = defs.find((x) => x.id === m.id);
     const st = hub.stats[m.id] ?? { okCount: 0, failCount: 0, lastOk: null, lastFail: null, lastError: null, latencyMs: null };
     const tot = st.okCount + st.failCount;
     return {
@@ -139,5 +140,7 @@ export async function getDeviceStatus() {
       fields: d?.fields.length ?? Object.keys(m.v).length,
     };
   });
+  // โหมดจำลอง: อุปกรณ์ที่เพิ่มเองยังไม่ถูกอ่าน → แสดงสถานะ "รอ" (ไม่ปะปนกับค่าจำลอง)
+  if (SOURCE === 'mock') for (const d of defs) if (cust.has(d.id)) devices.push({ id: d.id, utility: d.utility, name: d.name, online: false, host: showIp ? d.host : null, port: showIp ? d.port : null, unit: d.unit, latencyMs: null, lastOk: null, lastError: 'โหมดจำลอง — ตั้ง DATA_SOURCE=modbus เพื่ออ่านอุปกรณ์นี้', okCount: 0, failCount: 0, successPct: null, fields: d.fields.length });
   return { ts: Date.now(), source: snap.source, pollMs: POLL_MS, devices };
 }

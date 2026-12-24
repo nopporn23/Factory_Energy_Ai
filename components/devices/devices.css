@@ -1,0 +1,40 @@
+.dm{margin-top:18px}
+.dm-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dm-head h2{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+.dm-head h2::before{content:'';width:4px;height:20px;border-radius:2px;background:linear-gradient(var(--cyan,#00d9ff),var(--emerald,#00e5a0));box-shadow:0 0 12px rgba(0,217,255,.6)}
+.dm-add{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:14px;color:#04121c;background:linear-gradient(135deg,#00d9ff,#00e5a0);box-shadow:0 0 22px rgba(0,217,255,.35);transition:transform .15s,box-shadow .15s}
+.dm-add:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(0,229,160,.5)}
+.dm-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dm-form{position:relative;border:1px solid rgba(0,217,255,.35);border-radius:16px;padding:18px;margin-bottom:16px;background:linear-gradient(160deg,rgba(16,29,48,.95),rgba(10,19,34,.95));box-shadow:0 0 40px rgba(0,217,255,.08),inset 0 1px 0 rgba(255,255,255,.05)}
+.dm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.dm-f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut,#94a3b8)}
+.dm-f input,.dm-f select{height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line-2,#26364d);background:rgba(6,11,22,.7);color:var(--tx,#e8eef8);font:inherit;font-size:14px;min-width:0;width:100%;box-sizing:border-box}
+.dm-f input:focus,.dm-f select:focus{outline:none;border-color:#00d9ff;box-shadow:0 0 0 3px rgba(0,217,255,.18)}
+.dm-pre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dm-pre button{all:unset;cursor:pointer;padding:7px 13px;border-radius:99px;font-size:12.5px;border:1px solid var(--line-2,#26364d);color:var(--mut,#94a3b8)}
+.dm-pre button:hover{color:#fff;border-color:#00d9ff}
+.dm-fields{margin-top:14px;overflow-x:auto}
+.dm-fields table{width:100%;border-collapse:collapse;min-width:760px;font-size:12.5px}
+.dm-fields th{text-align:left;font-weight:600;color:var(--dim,#64748b);padding:4px 6px;font-size:11px}
+.dm-fields td{padding:3px 4px}
+.dm-fields input,.dm-fields select{height:32px;width:100%;box-sizing:border-box;padding:0 7px;border-radius:8px;border:1px solid var(--line-2,#26364d);background:rgba(6,11,22,.7);color:var(--tx,#e8eef8);font:inherit;font-size:12.5px}
+.dm-fields .x{all:unset;cursor:pointer;color:#ff4757;padding:4px 8px}
+.dm-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.dm-b{all:unset;cursor:pointer;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line-2,#26364d);color:var(--tx,#e8eef8)}
+.dm-b:hover{border-color:#00d9ff}
+.dm-b.pri{background:linear-gradient(135deg,#00d9ff,#00e5a0);color:#04121c;border:none}
+.dm-b.dng{color:#ff4757;border-color:rgba(255,71,87,.4)}
+.dm-b:disabled{opacity:.5;cursor:not-allowed}
+.dm-res{font-size:12.5px;padding:7px 12px;border-radius:10px;border:1px solid var(--line-2,#26364d)}
+.dm-res.ok{color:#00e5a0;border-color:rgba(0,229,160,.4)}.dm-res.bad{color:#ff6b7a;border-color:rgba(255,71,87,.4)}
+.dm-list{overflow-x:auto;border:1px solid var(--line,#1c2a40);border-radius:14px;background:rgba(10,19,34,.6)}
+.dm-list table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px}
+.dm-list th{text-align:left;padding:10px 12px;font-size:11px;color:var(--dim,#64748b);letter-spacing:.5px;border-bottom:1px solid var(--line,#1c2a40)}
+.dm-list td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04)}
+.dm-list tr.off td{opacity:.5}
+.dm-list code{font-size:12px;color:#7be8ff}
+.dm-tag{font-size:10.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line-2,#26364d);color:var(--mut,#94a3b8);margin-left:6px}
+.dm-tag.new{color:#00e5a0;border-color:rgba(0,229,160,.4)}.dm-tag.ed{color:#ffb020;border-color:rgba(255,176,32,.4)}
+.dm-mini{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:8px;border:1px solid var(--line-2,#26364d);color:var(--mut,#94a3b8);margin-right:4px}
+.dm-mini:hover{color:#fff;border-color:#00d9ff}
+.dm-warn{font-size:12px;color:#ffb020;margin-top:10px;line-height:1.55}

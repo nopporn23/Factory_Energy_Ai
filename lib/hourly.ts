@@ -6,6 +6,7 @@
 // - แต่ละชั่วโมงจำ "สัดส่วนตัวอย่างที่มาจากระบบจำลอง (mock)" ไว้ เพื่อให้ UI ติดป้าย ข้อมูลจำลอง ได้ตรงความจริง
 import type { Snapshot } from '@/lib/types';
 import { load, save } from '@/lib/persist';
+import { sinkActive, syncHours } from '@/lib/dbSink';
 
 const FILE = 'hourly.json';
 export const TH_MS = 7 * 3600_000;
@@ -35,6 +36,8 @@ function flush(s: St, now: number) {
   s.lastFlush = now;
 }
 
+export const allHours = (): [number, H][] => Object.entries(state().store.hours).map(([k, v]) => [Number(k), v] as [number, H]);
+
 export function recordHourly(snap: Snapshot): void {
   try {
     const k = snap?.kpi; if (!k) return;
@@ -45,7 +48,7 @@ export function recordHourly(snap: Snapshot): void {
     const h = (s.store.hours[idx] ??= { n: 0, l: 0, g: 0, s: 0, m: 0 });
     h.n++; h.l += Math.max(0, k.loadKw); h.g += Math.max(0, k.gridKw); h.s += Math.max(0, k.solarKw);
     if (snap.source === 'mock') h.m++;
-    if (idx !== s.lastIdx) { const first = s.lastIdx < 0; s.lastIdx = idx; if (!first) flush(s, now); }
+    if (idx !== s.lastIdx) { const first = s.lastIdx < 0; s.lastIdx = idx; if (!first) { flush(s, now); const prev = idx - 1; if (sinkActive() && s.store.hours[prev]) void syncHours([[prev, s.store.hours[prev]]]).catch(() => undefined); } }
     else if (now - s.lastFlush >= FLUSH_MS) flush(s, now);
   } catch { /* ห้ามกระทบการอ่านค่า */ }
 }

@@ -1,7 +1,7 @@
 // รับค่ามิเตอร์จากตัวส่ง Edge ในโรงงาน (scripts/edge-agent.mjs) — ใช้เมื่อ DATA_SOURCE=push บน Railway
 // ป้องกันด้วย INGEST_KEY (header x-ingest-key) · ตรวจรูปแบบ/ช่วงค่าทุกฟิลด์ · จำกัดอัตรา
 import { timingSafeEqual } from 'node:crypto';
-import { DEVICES } from '@/config/devices';
+import { getDevices } from '@/lib/deviceStore';
 import { clientKey, rateLimit } from '@/lib/auth';
 import { acceptPushed, SOURCE } from '@/lib/source';
 import type { MeterReading } from '@/lib/types';
@@ -15,10 +15,10 @@ export async function POST(req: Request) {
   if (got.length !== exp.length || !timingSafeEqual(got, exp)) return Response.json({ error: 'กุญแจไม่ถูกต้อง' }, { status: 401 });
   if (SOURCE !== 'push') return Response.json({ error: 'เซิร์ฟเวอร์ไม่ได้ตั้ง DATA_SOURCE=push' }, { status: 409 });
   const body = (await req.json().catch(() => null)) as { readings?: { id?: string; online?: boolean; v?: Record<string, unknown> }[] } | null;
-  if (!body || !Array.isArray(body.readings) || body.readings.length > DEVICES.length) return Response.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, { status: 400 });
+  if (!body || !Array.isArray(body.readings) || body.readings.length > getDevices().length) return Response.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, { status: 400 });
   const out: MeterReading[] = []; let bad = 0;
   for (const r of body.readings) {
-    const d = DEVICES.find((x) => x.id === r.id); if (!d || typeof r.v !== 'object' || r.v === null) { bad++; continue; }
+    const d = getDevices().find((x) => x.id === r.id); if (!d || typeof r.v !== 'object' || r.v === null) { bad++; continue; }
     const v: Record<string, number> = {};
     for (const f of d.fields) { const x = Number((r.v as Record<string, unknown>)[f.key]); if (Number.isFinite(x) && Math.abs(x) < 1e9) v[f.key] = x; }
     if (Object.keys(v).length === 0) { bad++; continue; }

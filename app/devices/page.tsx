@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { UTILITIES } from '@/lib/utilities';
+import DeviceManager from '@/components/devices/DeviceManager';
 
 interface Dev { id: string; utility: string; name: string; online: boolean; host: string | null; port: number | null; unit: number | null; latencyMs: number | null; lastOk: number | null; lastError: string | null; okCount: number; failCount: number; successPct: number | null; fields: number }
 interface Res { ts: number; source: 'mock' | 'modbus' | 'push'; pollMs: number; devices: Dev[] }
@@ -71,6 +72,7 @@ export default function Page() {
           </tbody>
         </table>
       </div>
+      <DeviceManager />
       <div className="note" style={{ marginTop: 14 }}>
         ⚠ ความปลอดภัย: ห้ามเปิดพอร์ต Modbus (502) ออกอินเทอร์เน็ต — Modbus TCP ไม่มีการยืนยันตัวตน/เข้ารหัส ให้ใช้ VPN หรือ edge gateway ในเครือข่ายโรงงาน · หน้านี้ซ่อน IP ของอุปกรณ์ (แสดงได้โดยตั้ง SHOW_DEVICE_IP=true เฉพาะเมื่อมีระบบล็อกอินแล้ว) · ห้ามเขียนค่าลงอุปกรณ์จากระบบนี้ (อ่านอย่างเดียว)
       </div>

@@ -40,6 +40,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   ] },
   { title: 'SYSTEM · ระบบ', items: [
     { href: '/settings/notify', label: 'ตั้งค่าแจ้งเตือน', icon: 'sliders' },
+    { href: '/settings/database', label: 'เชื่อมฐานข้อมูล', icon: 'db' },
     { href: '/admin', label: 'ผู้ใช้ & Audit', icon: 'users' },
     { href: '/payback', label: 'จุดคุ้มทุนโครงการ', icon: 'target' },
     { href: '/system', label: 'สรุประบบ', icon: 'info' },
