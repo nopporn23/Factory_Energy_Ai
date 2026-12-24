@@ -1,6 +1,7 @@
 'use client';
 import ArchDiagram from '@/components/system/ArchDiagram';
 import ConnectionMap from '@/components/system/ConnectionMap';
+import EquipCatalog from '@/components/system/EquipCatalog';
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEVICES } from '@/config/devices';
 import SlideDeck from '@/components/SlideDeck';
@@ -184,7 +185,7 @@ export default function Page() {
         ⚠ <b>ข้อมูลในหน้านี้เป็นแนวทาง/ข้อเสนอแนะ</b> — รุ่นอุปกรณ์ที่ยกตัวอย่างต้องตรวจสอบ datasheet/คู่มือล่าสุดของผู้ผลิต, ราคาเป็น "การประมาณ" ช่วงกว้างจากประสบการณ์ทั่วไป ไม่ใช่ใบเสนอราคา ต้องขอราคาจริงจากผู้จำหน่าย, ชื่อพื้นที่/จำนวนจุดวัดอ้างอิงจาก config ตัวอย่างของระบบ ต้องปรับให้ตรงโรงงานจริง
       </div>
       <nav className="anchors">
-        {[['arch', 'ภาพรวม'], ['hw', 'อุปกรณ์ & Sensor'], ['conn', 'ตารางต่ออุปกรณ์'], ['wire', 'การต่อสาย'], ['moxa', 'Moxa & Modbus'], ['server', 'Local Server'], ['ai', 'Local AI'], ['cost', 'งบประมาณ'], ['plan', 'ลำดับงาน'], ['prep', 'เตรียมโครงการ']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
+        {[['arch', 'ภาพรวม'], ['hw', 'อุปกรณ์ & Sensor'], ['conn', 'ตารางต่ออุปกรณ์'], ['equip', 'อุปกรณ์แนะนำ'], ['wire', 'การต่อสาย'], ['moxa', 'Moxa & Modbus'], ['server', 'Local Server'], ['ai', 'Local AI'], ['cost', 'งบประมาณ'], ['plan', 'ลำดับงาน'], ['prep', 'เตรียมโครงการ']].map(([id, t]) => <a key={id} href={`#${id}`}>{t}</a>)}
       </nav>
 
       <Warn>งานไฟฟ้า (ติด CT/มิเตอร์ใน MDB), งานท่อไอน้ำ/ลมอัด/น้ำมันเตา (ติดตั้ง flow meter ต้องปลดความดัน/ระบายและทำ LOTO), และงานในพื้นที่เสี่ยงติดไฟ (น้ำมันเตา/ถังเก็บ) ต้องทำโดยช่างที่มีคุณวุฒิภายใต้ Permit to Work · <b>ห้ามเปิดวงจรทุติยภูมิของ CT ขณะมีกระแสไหล</b> (เกิดแรงดันสูงอันตราย ต้องลัดวงจรขั้ว CT ก่อนถอดสาย) · ระบบนี้ <b>อ่านค่าอย่างเดียว ไม่ควบคุม/สั่งงานอุปกรณ์</b> และไม่แทนระบบ Alarm/Interlock ความปลอดภัยของ Boiler/ถังความดัน</Warn>
@@ -224,6 +225,10 @@ export default function Page() {
 
       <Sec id="conn" title="2.1) ตารางการต่ออุปกรณ์: IP · Modbus · Address · Type (แยกตามระบบ)">
         <ConnectionMap />
+      </Sec>
+
+      <Sec id="equip" title="2.2) อุปกรณ์ที่แนะนำ (รองรับ Modbus): ยี่ห้อ · รุ่น · ราคาอ้างอิง">
+        <EquipCatalog />
       </Sec>
 
       <Sec id="wire" title="3) การต่อสายและสัญญาณ">
