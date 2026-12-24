@@ -1,7 +1,7 @@
 'use client';
 import { Component, memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Html, Lightformer, OrbitControls, PerformanceMonitor, Stars } from '@react-three/drei';
+import { Environment, Html, Lightformer, OrbitControls, PerformanceMonitor, Sparkles, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 import type { UtilityId } from '@/lib/types';
@@ -130,6 +130,7 @@ function World({ d, onSelect, sel, target, o }: { d: SceneData; onSelect: (u: Ut
     <>
       <color attach="background" args={[night ? '#050913' : '#8fb4e0']} />
       <fog attach="fog" args={[night ? '#050913' : '#8fb4e0', 45, 110]} />
+      {hi && !compact && <Sparkles count={night ? 90 : 40} scale={[46, 12, 46]} position={[0, 6, 0]} size={night ? 3.2 : 2} speed={0.25} opacity={night ? 0.8 : 0.4} color={night ? '#7be8ff' : '#ffffff'} />}
       {night && <Stars radius={90} depth={40} count={hi ? 1500 : 500} factor={3.5} saturation={0} fade speed={0.4} />}
       <ambientLight intensity={night ? 0.25 : 0.7} />
       <hemisphereLight args={night ? ['#9db8ff', '#1a2438', 0.55] : ['#dcebff', '#7b8ea8', 1.0]} />

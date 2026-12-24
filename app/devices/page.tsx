@@ -41,6 +41,7 @@ export default function Page() {
       <div className="lbl" style={{ marginBottom: 14 }}>ตรวจการเชื่อมต่อมิเตอร์/เกตเวย์ทุกตัว · รีเฟรชทุก 3 วินาที</div>
       {r?.source === 'mock' && <div className="note">โหมดข้อมูลจำลอง (DATA_SOURCE=mock) — สถานะ/ค่า latency ด้านล่างเป็นค่าจำลอง ไม่ได้มาจากอุปกรณ์จริง ตั้ง DATA_SOURCE=modbus เพื่อตรวจอุปกรณ์จริง</div>}
       {err && <div className="note" style={{ borderColor: 'var(--crit)' }}>ติดต่อเซิร์ฟเวอร์ไม่ได้ — ลองรีเฟรชหน้า</div>}
+      <DeviceManager />
       <div className="grid kpis" style={{ margin: '14px 0' }}>
         <div className="card"><div className="lbl">อุปกรณ์ทั้งหมด</div><div className="big">{list.length}</div></div>
         <div className="card"><div className="lbl">ออนไลน์</div><div className="big" style={{ color: 'var(--ok)' }}>{list.length - off}</div></div>
@@ -72,7 +73,6 @@ export default function Page() {
           </tbody>
         </table>
       </div>
-      <DeviceManager />
       <div className="note" style={{ marginTop: 14 }}>
         ⚠ ความปลอดภัย: ห้ามเปิดพอร์ต Modbus (502) ออกอินเทอร์เน็ต — Modbus TCP ไม่มีการยืนยันตัวตน/เข้ารหัส ให้ใช้ VPN หรือ edge gateway ในเครือข่ายโรงงาน · หน้านี้ซ่อน IP ของอุปกรณ์ (แสดงได้โดยตั้ง SHOW_DEVICE_IP=true เฉพาะเมื่อมีระบบล็อกอินแล้ว) · ห้ามเขียนค่าลงอุปกรณ์จากระบบนี้ (อ่านอย่างเดียว)
       </div>

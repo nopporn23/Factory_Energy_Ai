@@ -9,6 +9,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import './design.css';
 import './shell.css';
+import './glam.css';
 import DataProvider from '@/components/DataProvider';
 import AppShell from '@/components/shell/AppShell';
 import PwaInit from '@/components/PwaInit';

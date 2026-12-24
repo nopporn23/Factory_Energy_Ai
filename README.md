@@ -134,3 +134,8 @@ Scope 1 (น้ำมันเตา Boiler) + Scope 2 (ไฟฟ้า Grid) = 
 - **หน้าใหม่:** `/alarms` ศูนย์แจ้งเตือน (debounce, รับทราบ, ประวัติ, เก็บใน `DATA_DIR/alarms.json`) · `/ai` AI Intelligence (แยก "คำนวณจริง/กฎ/LLM/จำลอง" ชัดเจน) · `/analytics` กราฟวิเคราะห์ (Sankey, Heatmap, เทียบช่วงเวลา, Peak, SEC, คาร์บอน, เป้าหมาย)
 - **โลโก้:** `public/brand/` (`logo.svg`, `logo-mark.svg`, `app-icon.svg`), ไอคอนแอป/แอปเปิลทัช/maskable ใน `public/icons/`, favicon `app/icon.svg`
 - ฟังก์ชันหลังบ้าน/API/ฐานข้อมูล/Modbus/Auth/Railway **ไม่ถูกเปลี่ยน** (เพิ่ม API ใหม่เท่านั้น: `/api/overview`, `/api/alarms`, `/api/analytics`, `/api/ai/intel`)
+
+## Devices & Database (จัดการเอง ไม่ต้องแก้โค้ด)
+- **/devices → "เพิ่มการเชื่อมต่ออุปกรณ์"** (ผู้ดูแล): เพิ่ม/แก้ชื่อ, IP/Hostname, พอร์ต, Unit ID และรายการ register; ปุ่ม "ทดสอบ" อ่านค่า Modbus 1 register (อ่านอย่างเดียว) · เก็บใน `DATA_DIR/devices.custom.json` · อุปกรณ์ที่เพิ่มเองถูกอ่านเมื่อ `DATA_SOURCE=modbus` (หรือรับผ่าน `/api/ingest` เมื่อ `push`)
+- **/settings/database**: เลือกไฟล์ในเครื่อง / PostgreSQL / TimescaleDB (เขียนข้อมูลรายชั่วโมงลง `<schema>.energy_hourly`) / MySQL, SQL Server (บันทึกค่า + ทดสอบพอร์ตเท่านั้น) · รหัสผ่านเข้ารหัส AES-256-GCM ด้วยกุญแจจาก `SESSION_SECRET`/`ADMIN_TOKEN` และไม่ส่งกลับเบราว์เซอร์ · หรือกำหนด `DATABASE_URL` ใน env (มาก่อนเสมอ)
+- ⚠ ปุ่มทดสอบยิงจากเซิร์ฟเวอร์ — บน Railway เข้า IP ภายในโรงงานไม่ได้ · ห้ามเปิดพอร์ต Modbus/DB ออกอินเทอร์เน็ต

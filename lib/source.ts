@@ -85,6 +85,7 @@ async function tick() {
         st.latencyMs = 8 + (h % 25) + Math.round(Math.random() * 6);
       }
     }
+    { const nm = new Map(getDevices().map((d) => [d.id, d.name])); for (const m of meters) m.name = nm.get(m.id) ?? m.name; } // ชื่อที่ผู้ใช้แก้ไข
     const kpi = computeKpi(meters);
     hub.latest = { ts: Date.now(), source: SOURCE, meters, kpi, alerts: computeAlerts(meters, kpi) };
     hub.listeners.forEach((l) => l(hub.latest!));

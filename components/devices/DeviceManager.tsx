@@ -122,6 +122,8 @@ export default function DeviceManager({ onChanged }: { onChanged?: () => void })
       )}
 
       {ok && (
+        <details className="dm-det">
+          <summary>รายการอุปกรณ์ทั้งหมดและการตั้งค่า IP ({rows.length})</summary>
         <div className="dm-list">
           <table>
             <thead><tr><th>รหัส</th><th>ชื่อ</th><th>ระบบ</th><th>IP : พอร์ต</th><th>Unit</th><th>ค่า</th><th></th></tr></thead>
@@ -142,6 +144,7 @@ export default function DeviceManager({ onChanged }: { onChanged?: () => void })
             </tbody>
           </table>
         </div>
+        </details>
       )}
     </section>
   );

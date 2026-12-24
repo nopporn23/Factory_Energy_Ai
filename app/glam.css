@@ -1,0 +1,78 @@
+/* ===== Glam layer: เอฟเฟกต์ภาพระดับ Command Center (โหลดหลัง shell.css) =====
+   - เฉพาะธีมมืดเป็นหลัก · ปิดแอนิเมชันเมื่อผู้ใช้ตั้ง reduce motion · ลดเอฟเฟกต์บนจอเล็ก */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+html:not([data-theme=light]) body{background:var(--bg)}
+html:not([data-theme=light]) body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 12% 8%,rgba(139,92,246,.20),transparent 60%),
+   radial-gradient(1000px 640px at 88% 4%,rgba(0,217,255,.17),transparent 60%),
+   radial-gradient(900px 700px at 70% 105%,rgba(0,229,160,.12),transparent 60%);
+  animation:aurora 22s ease-in-out infinite alternate;will-change:transform,opacity}
+html:not([data-theme=light]) body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(110,150,205,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(110,150,205,.055) 1px,transparent 1px);
+  background-size:46px 46px;-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 20%,transparent 75%)}
+@keyframes aurora{0%{transform:translate3d(0,0,0) scale(1);opacity:.85}50%{transform:translate3d(-2%,1.5%,0) scale(1.06);opacity:1}100%{transform:translate3d(2%,-1%,0) scale(1.03);opacity:.9}}
+.app{position:relative;z-index:1}
+
+/* ----- โลโก้ + sidebar ----- */
+.side{background:linear-gradient(180deg,rgba(14,26,46,.93),rgba(6,12,24,.97))!important;backdrop-filter:blur(16px);box-shadow:inset -1px 0 0 rgba(0,217,255,.10),8px 0 40px rgba(0,0,0,.35)}
+.side-brand svg,.side-brand img{filter:drop-shadow(0 0 10px rgba(0,217,255,.55))}
+.side-name b{background:linear-gradient(90deg,#fff,#b9f3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.side-nav a{transition:background .18s,color .18s,transform .18s}
+.side-nav a:hover{transform:translateX(2px)}
+.side-nav a.on{background:linear-gradient(90deg,rgba(0,217,255,.26),rgba(139,92,246,.06) 70%,transparent);box-shadow:inset 3px 0 0 var(--cyan),0 0 24px rgba(0,217,255,.10)}
+.side-nav a.on .ic{filter:drop-shadow(0 0 6px var(--cyan))}
+
+/* ----- แถบบน: เส้น gradient ไหล ----- */
+.top{background:rgba(6,11,22,.72)!important;backdrop-filter:blur(18px) saturate(1.3)}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--purple),var(--emerald),transparent);background-size:300% 100%;animation:flow 9s linear infinite;opacity:.85}
+@keyframes flow{to{background-position:300% 0}}
+
+/* ----- การ์ด: กระจก + ขอบ gradient + ยกเมื่อ hover ----- */
+html:not([data-theme=light]) .card,html:not([data-theme=light]) .ds-card,html:not([data-theme=light]) .kpi{
+  background:linear-gradient(155deg,rgba(24,42,68,.78),rgba(10,19,34,.86));
+  border-color:rgba(110,160,220,.20);
+  box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .22s,border-color .22s,box-shadow .22s}
+html:not([data-theme=light]) .ds-card:hover,html:not([data-theme=light]) .kpi:hover{transform:translateY(-3px);border-color:rgba(0,217,255,.45);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 28px rgba(0,217,255,.14),inset 0 1px 0 rgba(255,255,255,.1)}
+html:not([data-theme=light]) .kpi{position:relative;overflow:hidden}
+html:not([data-theme=light]) .kpi::before{content:'';position:absolute;inset:0;background:radial-gradient(120px 70px at 12% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
+html:not([data-theme=light]) .kpi::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);transform:skewX(-18deg);transition:left .7s;pointer-events:none}
+html:not([data-theme=light]) .kpi:hover::after{left:130%}
+.kpi-v{text-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+.kpi-ic{filter:drop-shadow(0 0 7px var(--c))}
+
+/* ----- หัวข้อหน้า ----- */
+.page>h1,.ds-head h1,.ds-page>h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.4px;background:linear-gradient(90deg,#fff 10%,#8fe9ff 55%,#b79cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.page>h1::after,.ds-head h1::after{content:'';display:block;width:72px;height:3px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--emerald));box-shadow:0 0 14px rgba(0,217,255,.7)}
+
+/* ----- เวทีแบบจำลอง 3D: กรอบ HUD เรืองแสง ----- */
+.cc-stage{border:1px solid rgba(0,217,255,.35)!important;box-shadow:0 0 0 1px rgba(0,217,255,.06),0 0 46px rgba(0,217,255,.14),0 24px 60px rgba(0,0,0,.55)!important}
+.cc-stage::before,.cc-stage::after{content:'';position:absolute;width:38px;height:38px;z-index:6;pointer-events:none;border:2px solid var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}
+.cc-stage::before{top:8px;left:8px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
+.cc-stage::after{bottom:8px;right:8px;border-left:none;border-top:none;border-radius:0 0 10px 0}
+.cc-stage .canvas-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,6,14,.55) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.cc-stage .stage-leg,.cc-stage .stage-layers button,.cc-stage .stage-ctl button,.cc-stage .stage-ctl select{backdrop-filter:blur(10px)}
+
+/* ----- ปุ่ม/ชิป ----- */
+.ds-chip.ok,.ds-dot.ok{box-shadow:0 0 12px rgba(0,229,160,.25)}
+.tabs button.on,.ds-seg button.on{box-shadow:0 0 18px rgba(0,217,255,.25)}
+.btn,.ds-btn{transition:transform .15s,box-shadow .15s}.btn:hover,.ds-btn:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(0,217,255,.25)}
+
+/* ----- เข้าฉากทีละส่วน ----- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cc>*,.page>*,.ds-page>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.cc>*:nth-child(2),.page>*:nth-child(2),.ds-page>*:nth-child(2){animation-delay:.06s}
+.cc>*:nth-child(3),.page>*:nth-child(3),.ds-page>*:nth-child(3){animation-delay:.12s}
+.cc>*:nth-child(4),.page>*:nth-child(4),.ds-page>*:nth-child(4){animation-delay:.18s}
+.cc>*:nth-child(n+5),.page>*:nth-child(n+5),.ds-page>*:nth-child(n+5){animation-delay:.24s}
+
+/* ----- ธีมสว่าง: เบาๆ ----- */
+html[data-theme=light] .kpi-v{text-shadow:none}html[data-theme=light] .kpi-ic{filter:none}
+html[data-theme=light] .page>h1,html[data-theme=light] .ds-head h1{background:none;color:var(--tx)}
+html[data-theme=light] .cc-stage::before,html[data-theme=light] .cc-stage::after{display:none}
+
+/* ----- ประสิทธิภาพ/การเข้าถึง ----- */
+@media (max-width:900px){html:not([data-theme=light]) body::before{animation:none}html:not([data-theme=light]) body::after{display:none}.ds-card:hover,.kpi:hover{transform:none!important}.top::after{animation:none}}
+@media (prefers-reduced-motion:reduce){html body::before,.top::after,.cc>*,.page>*,.ds-page>*{animation:none!important}.kpi::after{display:none}}
+@media print{body::before,body::after,.cc-stage::before,.cc-stage::after{display:none!important}}
